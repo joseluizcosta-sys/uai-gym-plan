@@ -1,6 +1,37 @@
 {
-  "last_updated": "2026-11-27",
+  "last_updated": "2026-11-28",
   "entries": [
+    {
+      "date": "2026-11-28",
+      "hrv": 33,
+      "rhr": 54,
+      "sleep_score": 70,
+      "sleep_hours": 6.8,
+      "body_battery_peak": 76,
+      "body_battery_end": 32,
+      "steps": 25586,
+      "weight": null,
+      "body_fat": null,
+      "activities": [
+        {
+          "type": "run",
+          "name": "Caminhada com corrida 28/11/2026",
+          "distance_km": 23.52,
+          "duration_min": 147.1,
+          "pace_min_per_km": "6:15",
+          "hr_avg": 129,
+          "elevation_gain_m": 152,
+          "training_load": 209.4,
+          "hr_zones": {
+            "z1_sec": 505,
+            "z2_sec": 1018,
+            "z3_sec": 6198,
+            "z4_sec": 1081,
+            "z5_sec": 0
+          }
+        }
+      ]
+    },
     {
       "date": "2026-11-27",
       "hrv": 29,
@@ -8,8 +39,8 @@
       "sleep_score": 83,
       "sleep_hours": 7.3,
       "body_battery_peak": 80,
-      "body_battery_end": 42,
-      "steps": 2302,
+      "body_battery_end": 32,
+      "steps": 3031,
       "weight": null,
       "body_fat": null,
       "activities": [
@@ -1910,37 +1941,6 @@
             "z2_sec": 1807,
             "z3_sec": 276,
             "z4_sec": 32,
-            "z5_sec": 0
-          }
-        }
-      ]
-    },
-    {
-      "date": "2026-09-29",
-      "hrv": 27,
-      "rhr": 57,
-      "sleep_score": 63,
-      "sleep_hours": 4.8,
-      "body_battery_peak": 58,
-      "body_battery_end": 26,
-      "steps": 15553,
-      "weight": null,
-      "body_fat": null,
-      "activities": [
-        {
-          "type": "run",
-          "name": "Corrida 29/09/2026",
-          "distance_km": 7.08,
-          "duration_min": 40.1,
-          "pace_min_per_km": "5:39",
-          "hr_avg": 134,
-          "elevation_gain_m": 26,
-          "training_load": 92.7,
-          "hr_zones": {
-            "z1_sec": 69,
-            "z2_sec": 534,
-            "z3_sec": 1634,
-            "z4_sec": 155,
             "z5_sec": 0
           }
         }
