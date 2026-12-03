@@ -3,13 +3,13 @@
   "entries": [
     {
       "date": "2026-12-02",
-      "hrv": null,
+      "hrv": 28,
       "rhr": 56,
-      "sleep_score": null,
-      "sleep_hours": null,
+      "sleep_score": 76,
+      "sleep_hours": 7.0,
       "body_battery_peak": 78,
-      "body_battery_end": 78,
-      "steps": 32,
+      "body_battery_end": 54,
+      "steps": 569,
       "weight": null,
       "body_fat": null,
       "activities": [
