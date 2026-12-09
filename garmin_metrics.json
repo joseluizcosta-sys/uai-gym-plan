@@ -1,15 +1,94 @@
 {
-  "last_updated": "2026-12-07",
+  "last_updated": "2026-12-09",
   "entries": [
     {
-      "date": "2026-12-07",
+      "date": "2026-12-09",
       "hrv": null,
-      "rhr": 48,
+      "rhr": null,
       "sleep_score": null,
       "sleep_hours": null,
-      "body_battery_peak": 38,
-      "body_battery_end": 38,
+      "body_battery_peak": null,
+      "body_battery_end": null,
       "steps": null,
+      "weight": null,
+      "body_fat": null,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "Descanso",
+          "distance_km": null,
+          "duration_min": null,
+          "pace_min_per_km": null,
+          "hr_avg": null,
+          "elevation_gain_m": null,
+          "training_load": null,
+          "hr_zones": {
+            "z1_sec": 0,
+            "z2_sec": 0,
+            "z3_sec": 0,
+            "z4_sec": 0,
+            "z5_sec": 0
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-08",
+      "hrv": 32,
+      "rhr": 55,
+      "sleep_score": 31,
+      "sleep_hours": 2.1,
+      "body_battery_peak": 51,
+      "body_battery_end": 17,
+      "steps": 18604,
+      "weight": null,
+      "body_fat": null,
+      "activities": [
+        {
+          "type": "other",
+          "name": "São Paulo Caminhada",
+          "distance_km": 1.55,
+          "duration_min": 22.5,
+          "pace_min_per_km": null,
+          "hr_avg": 102,
+          "elevation_gain_m": 23,
+          "training_load": 7.9,
+          "hr_zones": {
+            "z1_sec": 933,
+            "z2_sec": 385,
+            "z3_sec": 1,
+            "z4_sec": 0,
+            "z5_sec": 0
+          }
+        },
+        {
+          "type": "run",
+          "name": "Corrida 08/12/2026",
+          "distance_km": 15.02,
+          "duration_min": 84.1,
+          "pace_min_per_km": "5:35",
+          "hr_avg": 135,
+          "elevation_gain_m": 76,
+          "training_load": 169.9,
+          "hr_zones": {
+            "z1_sec": 85,
+            "z2_sec": 624,
+            "z3_sec": 2258,
+            "z4_sec": 2067,
+            "z5_sec": 0
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-07",
+      "hrv": 36,
+      "rhr": 48,
+      "sleep_score": 86,
+      "sleep_hours": 7.9,
+      "body_battery_peak": 89,
+      "body_battery_end": 29,
+      "steps": 3847,
       "weight": null,
       "body_fat": null,
       "activities": [
@@ -1859,85 +1938,6 @@
           "training_load": 5.1,
           "hr_zones": {
             "z1_sec": 166,
-            "z2_sec": 0,
-            "z3_sec": 0,
-            "z4_sec": 0,
-            "z5_sec": 0
-          }
-        }
-      ]
-    },
-    {
-      "date": "2026-10-10",
-      "hrv": 31,
-      "rhr": 58,
-      "sleep_score": 64,
-      "sleep_hours": 5.0,
-      "body_battery_peak": 58,
-      "body_battery_end": 6,
-      "steps": 22416,
-      "weight": null,
-      "body_fat": null,
-      "activities": [
-        {
-          "type": "run",
-          "name": "São Paulo Corrida",
-          "distance_km": 4.97,
-          "duration_min": 23.8,
-          "pace_min_per_km": "4:47",
-          "hr_avg": 150,
-          "elevation_gain_m": 31,
-          "training_load": 112.5,
-          "hr_zones": {
-            "z1_sec": 8,
-            "z2_sec": 35,
-            "z3_sec": 162,
-            "z4_sec": 1213,
-            "z5_sec": 0
-          }
-        },
-        {
-          "type": "run",
-          "name": "Corrida 10/10/2026",
-          "distance_km": 12.62,
-          "duration_min": 72.5,
-          "pace_min_per_km": "5:44",
-          "hr_avg": 135,
-          "elevation_gain_m": 61,
-          "training_load": 125.5,
-          "hr_zones": {
-            "z1_sec": 81,
-            "z2_sec": 677,
-            "z3_sec": 2681,
-            "z4_sec": 783,
-            "z5_sec": 120
-          }
-        }
-      ]
-    },
-    {
-      "date": "2026-10-09",
-      "hrv": 28,
-      "rhr": 59,
-      "sleep_score": 69,
-      "sleep_hours": 5.8,
-      "body_battery_peak": 47,
-      "body_battery_end": 21,
-      "steps": 2788,
-      "weight": null,
-      "body_fat": null,
-      "activities": [
-        {
-          "type": "rest",
-          "name": "Descanso",
-          "distance_km": null,
-          "duration_min": null,
-          "pace_min_per_km": null,
-          "hr_avg": null,
-          "elevation_gain_m": null,
-          "training_load": null,
-          "hr_zones": {
-            "z1_sec": 0,
             "z2_sec": 0,
             "z3_sec": 0,
             "z4_sec": 0,
