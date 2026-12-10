@@ -1,6 +1,37 @@
 {
-  "last_updated": "2026-12-09",
+  "last_updated": "2026-12-10",
   "entries": [
+    {
+      "date": "2026-12-10",
+      "hrv": 32,
+      "rhr": 57,
+      "sleep_score": 54,
+      "sleep_hours": 4.7,
+      "body_battery_peak": 41,
+      "body_battery_end": 27,
+      "steps": 14856,
+      "weight": null,
+      "body_fat": null,
+      "activities": [
+        {
+          "type": "run",
+          "name": "Corrida 10/12/2026",
+          "distance_km": 14.01,
+          "duration_min": 81.6,
+          "pace_min_per_km": "5:49",
+          "hr_avg": 127,
+          "elevation_gain_m": 111,
+          "training_load": 121.3,
+          "hr_zones": {
+            "z1_sec": 163,
+            "z2_sec": 632,
+            "z3_sec": 4048,
+            "z4_sec": 25,
+            "z5_sec": 0
+          }
+        }
+      ]
+    },
     {
       "date": "2026-12-09",
       "hrv": 32,
@@ -1907,37 +1938,6 @@
           "training_load": null,
           "hr_zones": {
             "z1_sec": 0,
-            "z2_sec": 0,
-            "z3_sec": 0,
-            "z4_sec": 0,
-            "z5_sec": 0
-          }
-        }
-      ]
-    },
-    {
-      "date": "2026-10-11",
-      "hrv": 24,
-      "rhr": 57,
-      "sleep_score": 63,
-      "sleep_hours": 5.8,
-      "body_battery_peak": 43,
-      "body_battery_end": 18,
-      "steps": 9092,
-      "weight": null,
-      "body_fat": null,
-      "activities": [
-        {
-          "type": "other",
-          "name": "São Paulo Caminhada",
-          "distance_km": 3.8,
-          "duration_min": 47.8,
-          "pace_min_per_km": null,
-          "hr_avg": 82,
-          "elevation_gain_m": 31,
-          "training_load": 5.1,
-          "hr_zones": {
-            "z1_sec": 166,
             "z2_sec": 0,
             "z3_sec": 0,
             "z4_sec": 0,
