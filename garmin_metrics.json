@@ -1,6 +1,37 @@
 {
-  "last_updated": "2026-12-10",
+  "last_updated": "2026-12-11",
   "entries": [
+    {
+      "date": "2026-12-11",
+      "hrv": 28,
+      "rhr": 56,
+      "sleep_score": 82,
+      "sleep_hours": 7.3,
+      "body_battery_peak": 43,
+      "body_battery_end": 43,
+      "steps": 547,
+      "weight": null,
+      "body_fat": null,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "Descanso",
+          "distance_km": null,
+          "duration_min": null,
+          "pace_min_per_km": null,
+          "hr_avg": null,
+          "elevation_gain_m": null,
+          "training_load": null,
+          "hr_zones": {
+            "z1_sec": 0,
+            "z2_sec": 0,
+            "z3_sec": 0,
+            "z4_sec": 0,
+            "z5_sec": 0
+          }
+        }
+      ]
+    },
     {
       "date": "2026-12-10",
       "hrv": 32,
@@ -8,8 +39,8 @@
       "sleep_score": 54,
       "sleep_hours": 4.7,
       "body_battery_peak": 41,
-      "body_battery_end": 16,
-      "steps": 19268,
+      "body_battery_end": 5,
+      "steps": 22434,
       "weight": null,
       "body_fat": null,
       "activities": [
@@ -1910,37 +1941,6 @@
             "z2_sec": 424,
             "z3_sec": 2736,
             "z4_sec": 363,
-            "z5_sec": 0
-          }
-        }
-      ]
-    },
-    {
-      "date": "2026-10-12",
-      "hrv": null,
-      "rhr": 56,
-      "sleep_score": 71,
-      "sleep_hours": 5.8,
-      "body_battery_peak": 69,
-      "body_battery_end": 30,
-      "steps": 3678,
-      "weight": null,
-      "body_fat": null,
-      "activities": [
-        {
-          "type": "rest",
-          "name": "Descanso",
-          "distance_km": null,
-          "duration_min": null,
-          "pace_min_per_km": null,
-          "hr_avg": null,
-          "elevation_gain_m": null,
-          "training_load": null,
-          "hr_zones": {
-            "z1_sec": 0,
-            "z2_sec": 0,
-            "z3_sec": 0,
-            "z4_sec": 0,
             "z5_sec": 0
           }
         }
