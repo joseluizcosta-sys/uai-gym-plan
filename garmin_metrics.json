@@ -1,6 +1,37 @@
 {
-  "last_updated": "2026-12-12",
+  "last_updated": "2026-12-13",
   "entries": [
+    {
+      "date": "2026-12-13",
+      "hrv": 25,
+      "rhr": 59,
+      "sleep_score": 66,
+      "sleep_hours": 5.3,
+      "body_battery_peak": 30,
+      "body_battery_end": 13,
+      "steps": 20755,
+      "weight": null,
+      "body_fat": null,
+      "activities": [
+        {
+          "type": "run",
+          "name": "Corrida 13/12/2026",
+          "distance_km": 15.01,
+          "duration_min": 88.0,
+          "pace_min_per_km": "5:51",
+          "hr_avg": 132,
+          "elevation_gain_m": 70,
+          "training_load": 156.8,
+          "hr_zones": {
+            "z1_sec": 92,
+            "z2_sec": 640,
+            "z3_sec": 3219,
+            "z4_sec": 1301,
+            "z5_sec": 0
+          }
+        }
+      ]
+    },
     {
       "date": "2026-12-12",
       "hrv": 28,
@@ -9,7 +40,7 @@
       "sleep_hours": 4.1,
       "body_battery_peak": 33,
       "body_battery_end": 5,
-      "steps": 38014,
+      "steps": 38911,
       "weight": null,
       "body_fat": null,
       "activities": [
@@ -1932,37 +1963,6 @@
             "z2_sec": 714,
             "z3_sec": 1648,
             "z4_sec": 259,
-            "z5_sec": 0
-          }
-        }
-      ]
-    },
-    {
-      "date": "2026-10-14",
-      "hrv": 31,
-      "rhr": 54,
-      "sleep_score": 88,
-      "sleep_hours": 8.4,
-      "body_battery_peak": 81,
-      "body_battery_end": 43,
-      "steps": 5739,
-      "weight": null,
-      "body_fat": null,
-      "activities": [
-        {
-          "type": "rest",
-          "name": "Descanso",
-          "distance_km": null,
-          "duration_min": null,
-          "pace_min_per_km": null,
-          "hr_avg": null,
-          "elevation_gain_m": null,
-          "training_load": null,
-          "hr_zones": {
-            "z1_sec": 0,
-            "z2_sec": 0,
-            "z3_sec": 0,
-            "z4_sec": 0,
             "z5_sec": 0
           }
         }
