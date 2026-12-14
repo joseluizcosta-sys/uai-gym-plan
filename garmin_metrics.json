@@ -4,12 +4,12 @@
     {
       "date": "2026-12-13",
       "hrv": 25,
-      "rhr": 59,
+      "rhr": 58,
       "sleep_score": 66,
       "sleep_hours": 5.3,
       "body_battery_peak": 30,
-      "body_battery_end": 13,
-      "steps": 20755,
+      "body_battery_end": 26,
+      "steps": 21617,
       "weight": null,
       "body_fat": null,
       "activities": [
