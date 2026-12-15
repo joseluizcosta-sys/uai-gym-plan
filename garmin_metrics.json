@@ -1,6 +1,37 @@
 {
-  "last_updated": "2026-12-14",
+  "last_updated": "2026-12-15",
   "entries": [
+    {
+      "date": "2026-12-15",
+      "hrv": 30,
+      "rhr": 55,
+      "sleep_score": 74,
+      "sleep_hours": 5.6,
+      "body_battery_peak": 68,
+      "body_battery_end": 47,
+      "steps": 16036,
+      "weight": null,
+      "body_fat": null,
+      "activities": [
+        {
+          "type": "run",
+          "name": "Corrida 15/12/2026",
+          "distance_km": 12.01,
+          "duration_min": 72.0,
+          "pace_min_per_km": "5:59",
+          "hr_avg": 130,
+          "elevation_gain_m": 55,
+          "training_load": 119.8,
+          "hr_zones": {
+            "z1_sec": 87,
+            "z2_sec": 794,
+            "z3_sec": 2847,
+            "z4_sec": 581,
+            "z5_sec": 0
+          }
+        }
+      ]
+    },
     {
       "date": "2026-12-14",
       "hrv": 29,
@@ -8,8 +39,8 @@
       "sleep_score": 79,
       "sleep_hours": 7.0,
       "body_battery_peak": 66,
-      "body_battery_end": 66,
-      "steps": 272,
+      "body_battery_end": 20,
+      "steps": 6224,
       "weight": null,
       "body_fat": null,
       "activities": [
@@ -1915,37 +1946,6 @@
             "z2_sec": 71,
             "z3_sec": 3723,
             "z4_sec": 4744,
-            "z5_sec": 0
-          }
-        }
-      ]
-    },
-    {
-      "date": "2026-10-16",
-      "hrv": 33,
-      "rhr": 55,
-      "sleep_score": 72,
-      "sleep_hours": 5.7,
-      "body_battery_peak": 65,
-      "body_battery_end": 21,
-      "steps": 2541,
-      "weight": null,
-      "body_fat": null,
-      "activities": [
-        {
-          "type": "rest",
-          "name": "Descanso",
-          "distance_km": null,
-          "duration_min": null,
-          "pace_min_per_km": null,
-          "hr_avg": null,
-          "elevation_gain_m": null,
-          "training_load": null,
-          "hr_zones": {
-            "z1_sec": 0,
-            "z2_sec": 0,
-            "z3_sec": 0,
-            "z4_sec": 0,
             "z5_sec": 0
           }
         }
