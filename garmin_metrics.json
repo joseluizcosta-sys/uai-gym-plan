@@ -1,31 +1,62 @@
 {
-  "last_updated": "2026-12-16",
+  "last_updated": "2026-12-17",
   "entries": [
     {
-      "date": "2026-12-16",
-      "hrv": null,
-      "rhr": null,
-      "sleep_score": null,
-      "sleep_hours": null,
-      "body_battery_peak": null,
-      "body_battery_end": null,
-      "steps": null,
+      "date": "2026-12-17",
+      "hrv": 29,
+      "rhr": 54,
+      "sleep_score": 71,
+      "sleep_hours": 6.0,
+      "body_battery_peak": 64,
+      "body_battery_end": 52,
+      "steps": 14005,
       "weight": null,
       "body_fat": null,
       "activities": [
         {
-          "type": "rest",
-          "name": "Descanso",
-          "distance_km": null,
-          "duration_min": null,
+          "type": "other",
+          "name": "São Paulo Caminhada",
+          "distance_km": 11.42,
+          "duration_min": 114.3,
           "pace_min_per_km": null,
-          "hr_avg": null,
-          "elevation_gain_m": null,
-          "training_load": null,
+          "hr_avg": 90,
+          "elevation_gain_m": 87,
+          "training_load": 20.0,
           "hr_zones": {
-            "z1_sec": 0,
-            "z2_sec": 0,
+            "z1_sec": 3517,
+            "z2_sec": 214,
             "z3_sec": 0,
+            "z4_sec": 0,
+            "z5_sec": 0
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-16",
+      "hrv": 27,
+      "rhr": 55,
+      "sleep_score": 60,
+      "sleep_hours": 4.7,
+      "body_battery_peak": 57,
+      "body_battery_end": 18,
+      "steps": 4986,
+      "weight": null,
+      "body_fat": null,
+      "activities": [
+        {
+          "type": "swim",
+          "name": "Natação em piscina",
+          "distance_km": 1.1,
+          "duration_min": 33.0,
+          "pace_min_per_km": null,
+          "hr_avg": 117,
+          "elevation_gain_m": null,
+          "training_load": 46.9,
+          "hr_zones": {
+            "z1_sec": 160,
+            "z2_sec": 1048,
+            "z3_sec": 756,
             "z4_sec": 0,
             "z5_sec": 0
           }
@@ -39,8 +70,8 @@
       "sleep_score": 74,
       "sleep_hours": 5.6,
       "body_battery_peak": 68,
-      "body_battery_end": 18,
-      "steps": 19961,
+      "body_battery_end": 14,
+      "steps": 20602,
       "weight": null,
       "body_fat": null,
       "activities": [
@@ -1916,37 +1947,6 @@
             "z3_sec": 0,
             "z4_sec": 0,
             "z5_sec": 0
-          }
-        }
-      ]
-    },
-    {
-      "date": "2026-10-18",
-      "hrv": 29,
-      "rhr": 57,
-      "sleep_score": 59,
-      "sleep_hours": 4.5,
-      "body_battery_peak": 46,
-      "body_battery_end": 14,
-      "steps": 26070,
-      "weight": null,
-      "body_fat": null,
-      "activities": [
-        {
-          "type": "run",
-          "name": "Pirapora do Bom Jesus Corrida",
-          "distance_km": 16.05,
-          "duration_min": 170.5,
-          "pace_min_per_km": "10:37",
-          "hr_avg": 128,
-          "elevation_gain_m": 852,
-          "training_load": 122.5,
-          "hr_zones": {
-            "z1_sec": 1217,
-            "z2_sec": 2187,
-            "z3_sec": 5277,
-            "z4_sec": 1223,
-            "z5_sec": 170
           }
         }
       ]
