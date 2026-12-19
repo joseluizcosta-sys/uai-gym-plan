@@ -3,13 +3,13 @@
   "entries": [
     {
       "date": "2026-12-18",
-      "hrv": null,
-      "rhr": null,
-      "sleep_score": null,
-      "sleep_hours": null,
-      "body_battery_peak": null,
-      "body_battery_end": null,
-      "steps": null,
+      "hrv": 30,
+      "rhr": 52,
+      "sleep_score": 65,
+      "sleep_hours": 5.2,
+      "body_battery_peak": 63,
+      "body_battery_end": 39,
+      "steps": 981,
       "weight": null,
       "body_fat": null,
       "activities": [
@@ -39,8 +39,8 @@
       "sleep_score": 71,
       "sleep_hours": 6.0,
       "body_battery_peak": 64,
-      "body_battery_end": 26,
-      "steps": 19938,
+      "body_battery_end": 21,
+      "steps": 20381,
       "weight": null,
       "body_fat": null,
       "activities": [
