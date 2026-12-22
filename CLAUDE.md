@@ -22,13 +22,13 @@ José now trains toward **5 independent races**, each with its own periodization
 | UAI 100K | 25/07/2026 | 100 km | +1.733 m |
 | A Muralha Up and Down | 16/08/2026 | 42,195 km | +1.324 m |
 | Paraty Brazil by UTMB — PTR58 | 19/09/2026 | 58 km | +3.400 m |
-| Brazil135 Ultramarathon (solo) | 07/01/2027 | 239,4 km (GPX 2026)* | ~5.000–8.400 m** |
+| Brazil135 Ultramarathon (solo) | 07/01/2027 | 217,3 km (135 mi) / 240,6 km (150 mi), GPX 2027* | 5.259 m GPX / 6.832 m prova (217 km)** |
 | Comrades Marathon 2027 (100ª edição, Down Run) | 13/06/2027 | ~87 km | alto impacto excêntrico |
 
-*Brazil135 distance/elevation come directly from the official 2026 GPX (uploaded by
-José) — measured at 239.4 km, notably longer than the historic "135mi/217km"
-branding. **D+ is method-sensitive (raw GPS elevation noise); range reflects
-different smoothing levels, not a single authoritative figure.
+*Brazil135 distance/elevation come directly from the official 2027 GPX (provided by
+José, downloaded 29/11/2026). His plan targets the 217 km finish. **D+ is
+method-sensitive: 5.259 m is the GPX with a 21-point moving average; 6.832 m is the
+organizer's pace table.
 
 Comrades 2027 is a **strength-training target only** for now — no Provas-tab
 altimetry/pacing yet (added 13/06/2027 date + Down Run format from official
