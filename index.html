@@ -1817,5 +1817,21 @@ const tb = document.getElementById('trailBars');
 if (tb) trailObs.observe(tb);
 </script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* auto-update: o app na tela de início do iPhone não recarrega sozinho */
+(function(){
+  if(!/^https?:$/.test(location.protocol)) return;
+  var loaded=Date.parse(document.lastModified);
+  function check(){
+    if(document.visibilityState!=='visible') return;
+    fetch(location.pathname+'?t='+Date.now(),{method:'HEAD',cache:'no-store'}).then(function(r){
+      var remote=Date.parse(r.headers.get('Last-Modified'));
+      if(r.ok && remote>loaded+1000 && location.search!=='?v='+remote) location.replace(location.pathname+'?v='+remote);
+    }).catch(function(){});
+  }
+  document.addEventListener('visibilitychange',check);
+  window.addEventListener('pageshow',check);
+})();
+</script>
 </body>
 </html>
