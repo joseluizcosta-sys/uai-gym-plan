@@ -87,9 +87,9 @@
     play();
   }
 
-  /* voo por dentro dos desenhos: um caminho único percorre cada treino, um após o outro */
+  /* túnel: cada treino é um desenho em pé, um atrás do outro; a câmera passa pelo meio deles */
   function chase(acts, year) {
-    var c = card('🛰️ Voando por dentro de cada treino'); c.classList.add('vz-wide');
+    var c = card('🛰️ Passando por dentro de cada treino'); c.classList.add('vz-wide');
     var box = el('div', 'vz-chase', null, c), v = canvas(box, Math.round(Math.min(c.clientWidth - 32, 520) * 1.33));
     var g = v.g, W = v.w, H = v.h;
     var top = el('div', 'vz-top', '<span>' + year + '</span><span></span>', box), month = top.lastChild;
@@ -97,171 +97,106 @@
     var bar = el('div', 'vz-ctrl', null, c);
     var btn = el('button', 'vz-btn', '', bar), spd = el('button', 'vz-btn', '', bar), again = el('button', 'vz-btn', '↻ Do início', bar);
 
-    /* monta o caminho: desenho, ligação curta, próximo desenho... (a posição no mapa não importa) */
-    var P = [], S = [], routes = [], legs = [], len = 0, time = 0, ex = 0, ey = 0, ez = 0, km = 0, up = 0, secs = 0;
-    function push(x, y, z) {
-      var q = P[P.length - 1];
-      if (q) len += Math.hypot(x - q[0], y - q[1], z - q[2]);
-      P.push([x, y, z]); S.push(len);
-    }
-    acts.forEach(function (a, n) {
-      var before = { km: km, up: up, s: secs };
-      km += a.km; up += a.up; secs += a.s;
-      if (!a.p) { if (legs.length) { var l = legs[legs.length - 1]; l.km = km; l.up = up; l.s = secs; l.n = n + 1; } return; }
-      var R = .8 + Math.sqrt(a.km) * .3, dir = 1.5708 + Math.sin(routes.length * .45) * .9;
-      var z = Math.sin(routes.length * .8) * .9, pts = [];
-      for (var i = 0; i < a.p.length; i += 2) pts.push([(a.p[i] - a.p[0]) / 100 * R, (a.p[1] - a.p[i + 1]) / 100 * R, z]);
-      var sx = ex + Math.cos(dir) * (R + .8), sy = ey + Math.sin(dir) * (R + .8);
-      var s0 = len;
-      if (routes.length) for (var k = 1; k < 8; k++) push(ex + (sx - ex) * k / 8, ey + (sy - ey) * k / 8, ez + (z - ez) * k / 8);
-      pts.forEach(function (q) { q[0] += sx; q[1] += sy; push(q[0], q[1], q[2]); });
-      var end = pts[pts.length - 1]; ex = end[0]; ey = end[1]; ez = z;
-      routes.push({ pts: pts });
-      var dur = 500 + Math.sqrt(a.km) * 240;          /* ~1,3 s para 10 km */
-      legs.push({ t0: time, dur: dur, s0: s0, s1: len, from: before, km: km, up: up, s: secs, n: n + 1, a: a });
-      time += dur;
+    /* sums[i] = totais antes da atividade i; a profundidade i é a posição dela no túnel */
+    var sums = [{ km: 0, up: 0, s: 0 }];
+    acts.forEach(function (a, n) { var p = sums[n]; sums.push({ km: p.km + a.km, up: p.up + a.up, s: p.s + a.s }); });
+    var routes = acts.map(function (a, n) {
+      if (!a.p) return null;
+      var tilt = (rnd(n, 11) - .5) * 2.1, roll = (rnd(n, 12) - .5) * .8, r = 1.05 + Math.sqrt(a.km) * .11;
+      var ox = (rnd(n, 13) - .5) * .5, oy = (rnd(n, 14) - .5) * .5, pts = [];
+      var ct = Math.cos(tilt), st = Math.sin(tilt), cr = Math.cos(roll), sr = Math.sin(roll);
+      for (var i = 0; i < a.p.length; i += 2) {
+        var x = a.p[i] / 100 * r, y = a.p[i + 1] / 100 * r, x2 = x * cr - y * sr, y2 = x * sr + y * cr;
+        pts.push([x2 + ox, y2 * ct + oy, y2 * st * .7]);       /* inclinado: dá o efeito 3D */
+      }
+      return pts;
     });
 
-    function legAt(t) {
-      var lo = 0, hi = legs.length - 1;
-      while (lo < hi) { var m = (lo + hi) >> 1; if (legs[m].t0 + legs[m].dur < t) lo = m + 1; else hi = m; }
-      return lo;
+    var RATE = 3.5, N = acts.length, pos = 0, rate = 1, last = null, raf = 0, seen = false, paused = calm;
+    var F = W * .62, CY = H * .47, EYE = .45, NEAR = .12;
+    function center() {
+      return [W / 2 + Math.sin(pos * .21) * W * .055 + Math.sin(pos * .083) * W * .035, CY + Math.sin(pos * .13) * H * .018];
     }
-    function indexAt(d) {
-      var lo = 1, hi = S.length - 1;
-      while (lo < hi) { var m = (lo + hi) >> 1; if (S[m] < d) lo = m + 1; else hi = m; }
-      return lo;
-    }
-    function pointAt(d) {
-      d = Math.max(0, Math.min(len, d));
-      var i = indexAt(d), a = P[i - 1], b = P[i], f = Math.max(0, Math.min(1, (d - S[i - 1]) / ((S[i] - S[i - 1]) || 1)));
-      return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
-    }
-
-    var clock = 0, rate = 1, last = null, raf = 0, seen = false, paused = calm;
-    var cam, CX = W / 2, CY = H * .54, D = 4, F = W * .98, SIN = Math.sin(.66), COS = Math.cos(.66);
-    function where(t) {
-      var i = legAt(t), l = legs[i], f = Math.max(0, Math.min(1, (t - l.t0) / l.dur));
-      return { i: i, f: f, d: l.s0 + (l.s1 - l.s0) * f };
-    }
-    /* a câmera olha para a média do trecho (sem tremer) e gira para onde o trajeto vai */
-    function aim(d) {
-      var here = pointAt(d), x = 0, y = 0, z = 0;
-      for (var k = -3; k <= 3; k++) { var p = pointAt(d + k * .16); x += p[0] / 7; y += p[1] / 7; z += p[2] / 7; }
-      var ahead = pointAt(d + 1.8), back = pointAt(d - .5);
-      return { x: x, y: y, z: z, yaw: Math.atan2(ahead[1] - back[1], ahead[0] - back[0]), here: here };
-    }
-    function reset() { var a = aim(0); cam = { x: a.x, y: a.y, z: a.z, yaw: a.yaw, w: where(0), here: a.here }; }
-    function update(dt) {
-      var w = where(clock), a = aim(w.d), f = 1 - Math.exp(-dt * rate / 160);
-      cam.x += (a.x - cam.x) * f; cam.y += (a.y - cam.y) * f; cam.z += (a.z - cam.z) * f;
-      cam.yaw += Math.atan2(Math.sin(a.yaw - cam.yaw), Math.cos(a.yaw - cam.yaw)) * (1 - Math.exp(-dt * rate / 420));
-      cam.w = w; cam.here = a.here;
-    }
-    function view(p) {
-      var dx = p[0] - cam.x, dy = p[1] - cam.y, dz = p[2] - cam.z;
-      var sn = Math.sin(cam.yaw), cs = Math.cos(cam.yaw);
-      var side = dx * sn - dy * cs, fwd = dx * cs + dy * sn;
-      return [side, fwd * SIN + dz * COS, D + fwd * COS - dz * SIN];
-    }
-    /* trecho de reta em tela, cortando o que ficou atrás da câmera */
-    function seg(a, b) {
-      var NEAR = .5;
-      if (a[2] < NEAR && b[2] < NEAR) return null;
-      if (a[2] < NEAR || b[2] < NEAR) {
-        var t = (NEAR - a[2]) / (b[2] - a[2]), m = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, NEAR];
-        if (a[2] < NEAR) a = m; else b = m;
+    function drawRoute(pts, depth, o, color, width, glow) {
+      g.beginPath();
+      var pen = false, prev = null;
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i], z = depth + p[2] + EYE;
+        if (z < NEAR) { pen = false; continue; }
+        var x = o[0] + F * p[0] / z, y = o[1] + F * p[1] / z;
+        if (pen) g.lineTo(x, y); else g.moveTo(x, y);
+        pen = true;
       }
-      return [CX + F * a[0] / a[2], CY - F * a[1] / a[2], CX + F * b[0] / b[2], CY - F * b[1] / b[2], D * 2 / (a[2] + b[2])];
+      var w = Math.max(.45, Math.min(width * 2.6, width * 2.2 / (depth + EYE + 1)));
+      if (glow) { g.strokeStyle = 'rgba(248,72,16,.16)'; g.lineWidth = w * 3.4; g.stroke(); }
+      g.strokeStyle = color; g.lineWidth = w; g.stroke();
     }
-    function strokes(list, color, width, glow) {
-      var buckets = [[], [], [], [], []];
-      list.forEach(function (r) {
-        var prev = view(r.pts[0]);
-        for (var i = 1; i < r.pts.length; i++) {
-          var cur = view(r.pts[i]), q = seg(prev, cur);
-          prev = cur;
-          if (q) buckets[q[4] < .45 ? 0 : q[4] < .75 ? 1 : q[4] < 1.2 ? 2 : q[4] < 2 ? 3 : 4].push(q);
-        }
-      });
-      [.35, .6, 1, 1.7, 2.8].forEach(function (s, k) {
-        if (!buckets[k].length) return;
-        g.beginPath();
-        var px, py;
-        buckets[k].forEach(function (q) {
-          if (q[0] !== px || q[1] !== py) g.moveTo(q[0], q[1]);
-          g.lineTo(px = q[2], py = q[3]);
-        });
-        if (glow) { g.strokeStyle = 'rgba(248,72,16,.15)'; g.lineWidth = width * s * 3.4; g.stroke(); }
-        g.strokeStyle = color; g.lineWidth = width * s; g.stroke();
-      });
-    }
-    /* cauda: o próprio caminho recém-percorrido, grosso perto da câmera e esmaecendo */
-    function tail(d) {
-      var N = 90, L = Math.max(1.5, Math.min(6, d - legs[cam.w.i].s0)), prev = view(pointAt(d));
-      g.lineCap = 'butt';
-      for (var i = 1; i <= N && d - L * (i - 1) / N > 0; i++) {
-        var cur = view(pointAt(d - L * i / N)), q = seg(prev, cur), age = i / N;
-        prev = cur;
-        if (!q) continue;
-        g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[2], q[3]);
-        g.strokeStyle = 'rgba(242,62,12,' + (age < .55 ? 1 : (1 - age) / .45) + ')';
-        g.lineWidth = Math.min(W * .045, (2.2 + age * 7) * Math.min(2.2, q[4])); g.stroke();
+    /* cauda: curva lisa que sai de baixo e afina até o ponto */
+    function tail(o) {
+      var bend = Math.cos(pos * .21) * .75 + Math.cos(pos * .083) * .25;
+      var bx = o[0] - bend * W * .3, by = H * .9, qx = o[0] + bend * W * .03, qy = o[1] + H * .17, L = [], R = [], M = 24;
+      for (var i = 0; i <= M; i++) {
+        var t = i / M, u = 1 - t;
+        var x = u * u * o[0] + 2 * u * t * qx + t * t * bx, y = u * u * o[1] + 2 * u * t * qy + t * t * by;
+        var tx = u * (qx - o[0]) + t * (bx - qx), ty = u * (qy - o[1]) + t * (by - qy), n = Math.hypot(tx, ty) || 1;
+        var w = (1.2 + t * W * .036) / 2;
+        L.push([x - ty / n * w, y + tx / n * w]); R.push([x + ty / n * w, y - tx / n * w]);
       }
-      g.lineCap = 'round';
+      var fill = g.createLinearGradient(0, o[1], 0, by);
+      fill.addColorStop(0, '#f23c0c'); fill.addColorStop(.65, '#f4470f'); fill.addColorStop(1, 'rgba(244,90,30,0)');
+      g.beginPath();
+      L.concat(R.reverse()).forEach(function (p, i) { g[i ? 'lineTo' : 'moveTo'](p[0], p[1]); });
+      g.fillStyle = fill; g.fill();
     }
     function draw() {
-      var w = cam.w, i = w.i, l = legs[i], done = clock >= time;
+      var o = center(), done = pos >= N, at = Math.min(N - 1, Math.floor(pos)), f = done ? 1 : pos - at;
+      g.lineCap = g.lineJoin = 'round';
       g.fillStyle = '#e6e0d9'; g.fillRect(0, 0, W, H);
-      function span(a, b) { return routes.slice(Math.max(0, i + a), Math.max(0, i + b)); }
-      strokes(span(8, 16).concat(span(-12, -6)), 'rgba(40,36,32,.13)', 1);
-      strokes(span(4, 8).concat(span(-6, -2)), 'rgba(40,36,32,.3)', 1.1);
-      strokes(span(1, 4).concat(span(-2, 0)), 'rgba(20,18,16,.55)', 1.2);
-      strokes(span(0, 1), 'rgba(20,18,16,.92)', 1.7);          /* desenho que está sendo percorrido */
-      tail(w.d);
-      var p = view(cam.here);
-      g.fillStyle = '#111'; g.beginPath(); g.arc(CX + F * p[0] / p[2], CY - F * p[1] / p[2], Math.max(5, W * .016), 0, 6.2832); g.fill();
+      /* do fundo para a frente */
+      for (var i = Math.min(N - 1, at + 34); i >= Math.max(0, at - 1); i--) {
+        var pts = routes[i];
+        if (!pts) continue;
+        var k = i - pos, depth = k * .55;
+        if (k < 3) drawRoute(pts, depth, o, 'rgba(242,62,12,.95)', 2.3, true);
+        else if (k < 8) drawRoute(pts, depth, o, 'rgba(18,16,14,' + Math.min(.88, .88 - (k - 6) * .2) + ')', 2);
+        else drawRoute(pts, depth, o, 'rgba(40,36,32,' + Math.max(.05, .38 - (k - 8) * .013) + ')', 1.6);
+      }
+      tail(o);
+      g.fillStyle = '#111'; g.beginPath(); g.arc(o[0], o[1], Math.max(4.5, W * .014), 0, 6.2832); g.fill();
       var fade = g.createLinearGradient(0, H * .74, 0, H * .87);
       fade.addColorStop(0, 'rgba(230,224,217,0)'); fade.addColorStop(1, '#e6e0d9');
       g.fillStyle = fade; g.fillRect(0, H * .74, W, H * .26);
 
-      function mix(a, b) { return done ? b : a + (b - a) * w.f; }
-      var n = done ? acts.length : l.n;
-      month.textContent = l.a.d.slice(8) + ' ' + MES[+l.a.d.slice(5, 7) - 1] + ' · ' + String(l.a.km.toFixed(1)).replace('.', ',') + ' km';
-      big.innerHTML = num(mix(l.from.km, done ? km : l.km)) + (done ? '<small> km</small>' : '');
-      sub.innerHTML = '<i>' + n + (n === 1 ? ' atividade' : ' atividades') + '</i><i>' + num(mix(l.from.s, done ? secs : l.s) / 3600) +
-        ' horas</i><i>+' + num(mix(l.from.up, done ? up : l.up)) + ' m</i>';
+      var a = acts[at], s0 = sums[at], s1 = sums[at + 1];
+      function mix(key) { return s0[key] + (s1[key] - s0[key]) * f; }
+      month.textContent = a.d.slice(8) + ' ' + MES[+a.d.slice(5, 7) - 1] + ' · ' + String(a.km.toFixed(1)).replace('.', ',') + ' km';
+      big.innerHTML = num(mix('km')) + (done ? '<small> km</small>' : '');
+      sub.innerHTML = '<i>' + (at + 1) + (at ? ' atividades' : ' atividade') + '</i><i>' + num(mix('s') / 3600) + ' horas</i><i>+' + num(mix('up')) + ' m</i>';
     }
     function label() {
-      btn.textContent = clock >= time ? '↻ Repetir' : paused ? '▶ Tocar' : '⏸ Pausar';
+      btn.textContent = pos >= N ? '↻ Repetir' : paused ? '▶ Tocar' : '⏸ Pausar';
       spd.textContent = 'Velocidade ' + String(rate).replace('.', ',') + '×';
     }
     function frame(t) {
       var dt = last == null ? 16 : Math.min(100, t - last);
-      last = t; clock = Math.min(time, clock + dt * rate);
-      update(dt); draw();
-      if (clock < time && seen && !paused) raf = requestAnimationFrame(frame);
+      last = t; pos = Math.min(N, pos + dt / 1000 * RATE * rate);
+      draw();
+      if (pos < N && seen && !paused) raf = requestAnimationFrame(frame);
       else { raf = 0; label(); }
     }
     function run() {
       cancelAnimationFrame(raf); raf = 0; last = null; label();
-      if (seen && !paused && clock < time) raf = requestAnimationFrame(frame);
+      if (seen && !paused && pos < N) raf = requestAnimationFrame(frame);
     }
-    function restart() { clock = 0; reset(); draw(); paused = false; run(); }
-    /* vai direto para um instante (ms) */
-    box.seek = function (ms) {
-      paused = true; run(); clock = Math.max(0, ms - 2000); reset();
-      var a = aim(where(clock).d); cam.x = a.x; cam.y = a.y; cam.z = a.z; cam.yaw = a.yaw;
-      while (clock < ms) { clock = Math.min(ms, clock + 16); update(16); }
-      draw(); label();
-    };
+    function restart() { pos = 0; draw(); paused = false; run(); }
+    box.seek = function (ms) { paused = true; run(); pos = Math.min(N, ms / 1000 * RATE); draw(); label(); };
     btn.onclick = v.el.onclick = function () {
-      if (clock >= time) return restart();
+      if (pos >= N) return restart();
       paused = !paused; run();
     };
-    spd.onclick = function () { rate = { 1: 2, 2: 4, 4: .5, 0.5: 1 }[rate]; label(); };
+    spd.onclick = function () { rate = { 0.5: 1, 1: 2, 2: 4, 4: .5 }[rate]; label(); };
     again.onclick = restart;
-    reset(); clock = 700; update(16); draw(); clock = 0; reset(); label();
+    draw(); label();
     /* só anima enquanto o quadro está na tela */
     new IntersectionObserver(function (e) { seen = e[0].intersectionRatio >= .4; run(); }, { threshold: [0, .4] }).observe(box);
   }
