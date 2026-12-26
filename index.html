@@ -259,6 +259,7 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-t
 .adj h4{font-size:13px;font-weight:800;margin-bottom:5px}
 .adj p{font-size:12px;color:var(--muted);line-height:1.5}
 </style>
+<link rel="stylesheet" href="painel.css?v=1">
 </head>
 <body>
 
@@ -271,7 +272,7 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-t
     <div class="hstat"><span class="v" style="color:var(--accent)">217K</span><span class="l">Distância</span></div>
     <div class="hstat"><span class="v" style="color:var(--green)">+6.832m</span><span class="l">Ganho de altitude</span></div>
     <div class="hstat"><span class="v" style="color:var(--blue)">38–60h</span><span class="l">Tempo estimado</span></div>
-    <div class="hstat"><span class="v" style="color:var(--red)">83 dias</span><span class="l">Para a largada</span></div>
+    <div class="hstat"><span class="v" style="color:var(--red)" data-largada="2027-01-07">12 dias</span><span class="l">Para a largada</span></div>
     <div class="hstat"><span class="v" style="color:var(--purple)">07/jan</span><span class="l">Largada</span></div>
   </div>
 </div>
@@ -279,6 +280,7 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-t
 <!-- ═══ NAV ═══ -->
 <nav class="nav" id="mainNav">
   <button class="a" onclick="show('garmin',this)">🗓️ Plano Branca</button>
+  <button onclick="show('painel',this)">📊 Painel</button>
   <button onclick="show('forca',this)">💪 Força</button>
   <button onclick="show('nutricao',this)">🥗 Nutrição</button>
   <button onclick="show('provas',this)">🏅 Provas</button>
@@ -835,7 +837,7 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-t
   <div style="background:var(--card,#1b2030);border:1px solid var(--accent);border-radius:10px;padding:12px 16px;margin-bottom:24px;display:flex;align-items:center;gap:10px;flex-wrap:wrap">
     <span style="font-size:13px;font-weight:900;color:var(--accent)">🎯 Prova-alvo atual:</span>
     <span style="font-size:13px;font-weight:700">🏔️ Brazil135 Solo — 07/01/2027</span>
-    <span style="font-size:12px;color:var(--muted)">13 dias · 217km · +5.300–6.800m D+ · Serra da Mantiqueira MG · solo (com apoio) · meta: finisher sub 55h</span>
+    <span style="font-size:12px;color:var(--muted)"><span data-largada="2027-01-07">12 dias</span> · 217km · +5.300–6.800m D+ · Serra da Mantiqueira MG · solo (com apoio) · meta: finisher sub 55h</span>
   </div>
 
   <!-- WEEKLY VOLUME CHART -->
@@ -1213,7 +1215,7 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-t
           <div class="garmin-week-badge" style="background:rgba(62,207,142,.15);color:var(--green)">Taper · BR135 🏔️</div>
           <div class="garmin-week-title">21 Dez – 27 Dez 2026</div>
           <div class="garmin-week-dates">Fim do taper · longo específico 30km · coach Treino Online</div>
-          <div class="garmin-week-alert" style="background:rgba(62,207,142,.08);color:var(--green)">🏔️ Brazil 135 em 13 dias · 07/jan/2027</div>
+          <div class="garmin-week-alert" style="background:rgba(62,207,142,.08);color:var(--green)">🏔️ Brazil 135 em <span data-largada="2027-01-07">12 dias</span> · 07/jan/2027</div>
         </div>
         <div class="gday-grid">
           <div class="gday leve done">
@@ -1513,6 +1515,11 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-t
   </div>
 </div>
 
+
+<!-- ═══════════════ PAINEL (montado por painel.js) ═══════════════ -->
+<div class="page" id="p-painel">
+  <div id="painel-root"><p style="color:var(--muted)">Carregando dados do Garmin…</p></div>
+</div>
 
 <!-- ═══════════════ PROVAS ═══════════════ -->
 <div class="page" id="p-provas">
@@ -1833,5 +1840,19 @@ if (tb) trailObs.observe(tb);
   window.addEventListener('pageshow',check);
 })();
 </script>
+<script>
+/* contagem regressiva: <span data-largada="AAAA-MM-DD">N dias</span> recalcula sozinho */
+(function(){
+  function upd(){
+    var n=new Date(), hoje=Date.UTC(n.getFullYear(),n.getMonth(),n.getDate());
+    document.querySelectorAll('[data-largada]').forEach(function(e){
+      var d=Math.round((Date.parse(e.dataset.largada)-hoje)/864e5);
+      e.textContent=Math.max(0,d)+(d===1?' dia':' dias');
+    });
+  }
+  upd(); document.addEventListener('visibilitychange',upd);
+})();
+</script>
+<script src="painel.js?v=1"></script>
 </body>
 </html>

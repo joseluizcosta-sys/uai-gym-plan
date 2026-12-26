@@ -57,6 +57,13 @@ not automatic logic.
   hr_avg, elevation_gain_m, training_load, hr_zones {z1_sec…z5_sec}`.
   **Entries are newest-first** (prepend new dates to the top of the array).
 
+- `athlete_data.json` — histórico da aba **Painel** (atividades do ano, prontidão, zonas
+  de FC, etapas dos treinos planejados). Gerado, nunca editado à mão:
+  `cd ~/scheduled-agent && .venv/bin/python ~/uai-gym-plan/tools/build_athlete_data.py`
+  (incremental; `--full` refaz o ano). Existe porque o sync corta `garmin_metrics.json`
+  em 60 dias. Dias novos chegam ao Painel por `garmin_metrics.json` mesmo sem rodar o script;
+  prontidão e etapas dos treinos só mudam quando ele roda.
+
 ## Data Entry Rules
 
 - **ALWAYS add a NEW dated entry; never edit/overwrite an existing dated row.**
@@ -71,7 +78,14 @@ not automatic logic.
 
 - Top-level tabs are `<div class="page" id="p-<id>">`; `show(id, btn)` toggles
   class `a`. CSS: `.page{display:none}` / `.page.a{display:block}`.
-- **Current tab ids (4 total, since Jul/2026 reformulation):**
+- **`painel` — "Painel"** (dez/2026): `#p-painel` contém só `#painel-root`; todo o conteúdo é
+  montado por `painel.js` + `painel.css` (classes `pn-*`) ao abrir a aba. Lê também do HTML a
+  ficha de `#p-forca` (`.ex`) e os cards futuros de `#p-garmin` (`.gday`): manter essa marcação.
+  Ao mudar `painel.js`/`painel.css`, suba o `?v=` no `index.html`. Provas-alvo do cabeçalho:
+  constante `RACES`. A fadiga muscular é uma estimativa por carga, não uma medição.
+- **Contagem para a largada:** use `<span data-largada="AAAA-MM-DD">N dias</span>`; um script
+  recalcula. Ao trocar a prova-alvo, mude a data nesses elementos (topo e banner) e em `RACES`.
+- **Other tab ids (4, since Jul/2026 reformulation):**
   - `garmin` — **"Plano Branca"**, the default/active tab on load
     (`<div class="page a" id="p-garmin">`). Weekly plan + Garmin recovery
     analysis (HRV/RHR/BB charts). Has a "🎯 Prova-alvo atual" banner near the
