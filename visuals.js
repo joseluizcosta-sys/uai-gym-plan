@@ -20,8 +20,8 @@
     el('div', 'vz-title', title, c);
     return c;
   }
-  function canvas(parent, h) {
-    var c = el('canvas', null, null, parent), d = Math.min(devicePixelRatio || 1, 2);
+  function canvas(parent, h, dpr) {
+    var c = el('canvas', null, null, parent), d = Math.min(devicePixelRatio || 1, dpr || 2);
     var w = c.clientWidth; h = h || w;
     c.style.height = h + 'px'; c.width = w * d; c.height = h * d;
     var g = c.getContext('2d'); g.scale(d, d); g.lineJoin = g.lineCap = 'round';
@@ -90,7 +90,7 @@
   /* túnel: cada treino é um desenho em pé, um atrás do outro; a câmera passa pelo meio deles */
   function chase(acts, year) {
     var c = card('🛰️ Passando por dentro de cada treino'); c.classList.add('vz-wide');
-    var box = el('div', 'vz-chase', null, c), v = canvas(box, Math.round(Math.min(c.clientWidth - 32, 520) * 1.33));
+    var box = el('div', 'vz-chase', null, c), v = canvas(box, Math.round(Math.min(c.clientWidth - 32, 520) * 1.33), 1.6);
     var g = v.g, W = v.w, H = v.h;
     var top = el('div', 'vz-top', '<span>' + year + '</span><span></span>', box), month = top.lastChild;
     var hud = el('div', 'vz-hud', '<b></b><span></span>', box), big = hud.firstChild, sub = hud.lastChild;
@@ -121,17 +121,35 @@
       var q = Math.max(0, Math.min(1, (f - r.at[j - 1]) / ((r.at[j] - r.at[j - 1]) || 1))), a = r.pts[j - 1], b = r.pts[j];
       return [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q];
     }
-    /* câmera: média do caminho recente (sem sacudir), sempre igual para o mesmo instante */
+    /* caminho da câmera calculado uma vez e bem alisado: é o que tira o tremor */
+    var STEP = .05, path = (function () {
+      var n = Math.ceil(acts.length / STEP) + 1, x = new Float32Array(n), y = new Float32Array(n), i;
+      for (i = 0; i < n; i++) { var p = runner(i * STEP); x[i] = p[0]; y[i] = p[1]; }
+      [x, y].forEach(function (a) {                  /* três médias móveis ≈ filtro gaussiano */
+        for (var pass = 0; pass < 3; pass++) {
+          var src = Float32Array.from(a), R = 16, sum = 0, j;
+          for (j = -R; j <= R; j++) sum += src[Math.max(0, Math.min(n - 1, j))];
+          for (j = 0; j < n; j++) {
+            a[j] = sum / (2 * R + 1);
+            sum += src[Math.min(n - 1, j + R + 1)] - src[Math.max(0, j - R)];
+          }
+        }
+      });
+      return { x: x, y: y, n: n };
+    })();
     function camera(t) {
-      var x = 0, y = 0, total = 0;
-      for (var k = -6; k <= 6; k++) {
-        var p = runner(t + k * .14), w = 7 - Math.abs(k);
-        x += p[0] * w; y += p[1] * w; total += w;
-      }
-      return [x / total, y / total];
+      var u = Math.max(0, Math.min(path.n - 1.001, t / STEP)), i = Math.floor(u), f = u - i;
+      return [path.x[i] + (path.x[i + 1] - path.x[i]) * f, path.y[i] + (path.y[i + 1] - path.y[i]) * f];
     }
+    /* menos pontos só para desenhar (o celular agradece) */
+    routes.forEach(function (r) {
+      if (!r) return;
+      var k = Math.max(1, Math.ceil(r.pts.length / 80)), q = [];
+      r.pts.forEach(function (p, i) { if (i % k === 0 || i === r.pts.length - 1) q.push(p[0], p[1]); });
+      r.line = Float32Array.from(q);
+    });
 
-    var RATE = 5, N = acts.length, pos = 0, rate = 1, last = null, raf = 0, seen = false, paused = calm;
+    var RATE = 3.5, hudAt = 0, shownPlace = null, shownAt = -1, N = acts.length, pos = 0, rate = 1, last = null, raf = 0, seen = false, paused = calm;
     var F = W * .7, CY = H * .47, EYE = .55, NEAR = .14, COS = Math.cos(.82), SIN = Math.sin(.82), cam = [0, 0], yaw = 0;
     function center() {
       return [W / 2 + Math.sin(pos * .21) * W * .03, CY + Math.sin(pos * .13) * H * .012];
@@ -140,8 +158,9 @@
       var cs = Math.cos(yaw), sn = Math.sin(yaw);
       g.beginPath();
       var pen = false;
-      for (var i = 0; i < r.pts.length; i++) {
-        var dx = r.pts[i][0] - cam[0], dy = r.pts[i][1] - cam[1], x = dx * cs - dy * sn, y = dx * sn + dy * cs;
+      var q = r.line;
+      for (var i = 0; i < q.length; i += 2) {
+        var dx = q[i] - cam[0], dy = q[i + 1] - cam[1], x = dx * cs - dy * sn, y = dx * sn + dy * cs;
         var z = depth + EYE + y * SIN * .45;            /* plano inclinado: longe para cima, perto para baixo */
         if (z < NEAR) { pen = false; continue; }
         var sx = o[0] + F * x / z, sy = o[1] - F * y * COS / z;
@@ -179,13 +198,14 @@
       g.lineCap = g.lineJoin = 'round';
       g.fillStyle = '#e6e0d9'; g.fillRect(0, 0, W, H);
       /* do fundo para a frente */
-      for (var i = Math.min(N - 1, at + 46); i >= Math.max(0, at - 1); i--) {
+      function ramp(a, b, t) { t = Math.max(0, Math.min(1, t)); return a + (b - a) * t; }
+      for (var i = Math.min(N - 1, at + 36); i >= Math.max(0, at - 1); i--) {
         var r = routes[i];
         if (!r) continue;
-        var k = i - pos, depth = k * .27;
-        if (k < 2.6) drawRoute(r, depth, o, 'rgba(242,62,12,.95)', 1.6, true);
-        else if (k < 11) drawRoute(r, depth, o, 'rgba(18,16,14,' + Math.min(.88, .88 - (k - 9) * .2) + ')', 1.9);
-        else drawRoute(r, depth, o, 'rgba(40,36,32,' + Math.max(.05, .4 - (k - 11) * .01) + ')', 1.5);
+        var k = i - pos, hot = Math.max(0, Math.min(1, 3.4 - k)), mid = (k - 9) / 4;   /* laranja → preto → cinza, sem saltos */
+        var color = 'rgba(' + Math.round(ramp(22, 242, hot)) + ',' + Math.round(ramp(20, 62, hot)) + ',' + Math.round(ramp(18, 12, hot)) + ',' +
+          (ramp(.88, .34, mid) * ramp(1, 0, (k - 24) / 12)).toFixed(3) + ')';
+        drawRoute(r, k * .27, o, color, ramp(1.8, 1.45, mid), hot > .6 && k < 1.6);
       }
       tail(o);
       g.fillStyle = '#111'; g.beginPath(); g.arc(o[0], o[1], Math.max(4.5, W * .014), 0, 6.2832); g.fill();
@@ -195,9 +215,15 @@
 
       var a = acts[at], s0 = sums[at], s1 = sums[at + 1];
       function mix(key) { return s0[key] + (s1[key] - s0[key]) * f; }
-      month.innerHTML = '';
-      el('b', null, null, month).textContent = a.loc || '';
-      el('span', null, a.d.slice(8) + ' ' + MES[+a.d.slice(5, 7) - 1] + ' · ' + String(a.km.toFixed(1)).replace('.', ',') + ' km', month);
+      var now = performance.now();
+      if (!done && !paused && now - hudAt < 120) return;       /* mexer no texto a cada quadro trava */
+      hudAt = now;
+      if (at !== shownAt) {
+        shownAt = at; shownPlace = a.loc || shownPlace;
+        month.innerHTML = '';
+        el('b', null, null, month).textContent = shownPlace || '';
+        el('span', null, a.d.slice(8) + ' ' + MES[+a.d.slice(5, 7) - 1] + ' · ' + String(a.km.toFixed(1)).replace('.', ',') + ' km', month);
+      }
       big.innerHTML = num(mix('km')) + (done ? '<small> km</small>' : '');
       sub.innerHTML = '<i>' + (at + 1) + (at ? ' atividades' : ' atividade') + '</i><i>' + num(mix('s') / 3600) + ' horas</i><i>+' + num(mix('up')) + ' m</i>';
     }
