@@ -100,47 +100,15 @@
     /* sums[i] = totais antes da atividade i; a profundidade i é a posição dela no túnel */
     var sums = [{ km: 0, up: 0, s: 0 }];
     acts.forEach(function (a, n) { var p = sums[n]; sums.push({ km: p.km + a.km, up: p.up + a.up, s: p.s + a.s }); });
-    /* todas as saídas partem do mesmo ponto, na escala real (km) e no mesmo plano:
-       assim elas se sobrepõem em volta de casa, como num mapa */
+    /* cada desenho é centrado no eixo de visão, na escala real (km) e no mesmo plano */
     var routes = acts.map(function (a) {
       if (!a.p) return null;
-      var p = a.p, L = 0, i, pts = [], at = [0];
-      for (i = 2; i < p.length; i += 2) { L += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]); at.push(L); }
+      var p = a.p, L = 0, i, pts = [];
+      for (i = 2; i < p.length; i += 2) L += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]);
       var k = Math.max(a.km - .4, .5) / (L || 1) / .95;                /* 1 unidade = 0,95 km */
-      for (i = 0; i < p.length; i += 2) pts.push([(p[i] - p[0] * .45) * k, (p[1] * .45 - p[i + 1]) * k]);   /* entre a largada e o centro */
-      return { pts: pts, at: at.map(function (d) { return d / (L || 1); }) };
+      for (i = 0; i < p.length; i += 2) pts.push([p[i] * k, -p[i + 1] * k]);
+      return { pts: pts };
     });
-    /* onde o corredor está: a posição avança pela linha do treino atual */
-    function runner(t) {
-      var i = Math.max(0, Math.min(acts.length - 1, Math.floor(t)));
-      while (i > 0 && !routes[i]) i--;
-      var r = routes[i];
-      if (!r) return [0, 0];
-      var f = Math.max(0, Math.min(1, t - i)), j = 1;
-      while (j < r.at.length - 1 && r.at[j] < f) j++;
-      var q = Math.max(0, Math.min(1, (f - r.at[j - 1]) / ((r.at[j] - r.at[j - 1]) || 1))), a = r.pts[j - 1], b = r.pts[j];
-      return [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q];
-    }
-    /* caminho da câmera calculado uma vez e bem alisado: é o que tira o tremor */
-    var STEP = .05, path = (function () {
-      var n = Math.ceil(acts.length / STEP) + 1, x = new Float32Array(n), y = new Float32Array(n), i;
-      for (i = 0; i < n; i++) { var p = runner(i * STEP); x[i] = p[0]; y[i] = p[1]; }
-      [x, y].forEach(function (a) {                  /* três médias móveis ≈ filtro gaussiano */
-        for (var pass = 0; pass < 3; pass++) {
-          var src = Float32Array.from(a), R = 16, sum = 0, j;
-          for (j = -R; j <= R; j++) sum += src[Math.max(0, Math.min(n - 1, j))];
-          for (j = 0; j < n; j++) {
-            a[j] = sum / (2 * R + 1);
-            sum += src[Math.min(n - 1, j + R + 1)] - src[Math.max(0, j - R)];
-          }
-        }
-      });
-      return { x: x, y: y, n: n };
-    })();
-    function camera(t) {
-      var u = Math.max(0, Math.min(path.n - 1.001, t / STEP)), i = Math.floor(u), f = u - i;
-      return [path.x[i] + (path.x[i + 1] - path.x[i]) * f, path.y[i] + (path.y[i + 1] - path.y[i]) * f];
-    }
     /* menos pontos só para desenhar (o celular agradece) */
     routes.forEach(function (r) {
       if (!r) return;
@@ -150,18 +118,15 @@
     });
 
     var RATE = 3.5, hudAt = 0, shownPlace = null, shownAt = -1, N = acts.length, pos = 0, rate = 1, last = null, raf = 0, seen = false, paused = calm;
-    var F = W * .7, CY = H * .47, EYE = .55, NEAR = .14, COS = Math.cos(.82), SIN = Math.sin(.82), cam = [0, 0], yaw = 0;
-    function center() {
-      return [W / 2 + Math.sin(pos * .21) * W * .03, CY + Math.sin(pos * .13) * H * .012];
-    }
+    var F = W * .7, CY = H * .47, EYE = .55, NEAR = .14, COS = Math.cos(.82), SIN = Math.sin(.82), yaw = 0;
     function drawRoute(r, depth, o, color, width, glow) {
       var cs = Math.cos(yaw), sn = Math.sin(yaw);
       g.beginPath();
       var pen = false;
       var q = r.line;
       for (var i = 0; i < q.length; i += 2) {
-        var dx = q[i] - cam[0], dy = q[i + 1] - cam[1], x = dx * cs - dy * sn, y = dx * sn + dy * cs;
-        var z = depth + EYE + y * SIN * .45;            /* plano inclinado: longe para cima, perto para baixo */
+        var x = q[i] * cs - q[i + 1] * sn, y = q[i] * sn + q[i + 1] * cs;
+        var z = depth + EYE + y * SIN * .25;            /* plano inclinado: longe para cima, perto para baixo */
         if (z < NEAR) { pen = false; continue; }
         var sx = o[0] + F * x / z, sy = o[1] - F * y * COS / z;
         if (pen) g.lineTo(sx, sy); else g.moveTo(sx, sy);
@@ -175,9 +140,7 @@
     }
     /* cauda: curva lisa que sai de baixo e afina até o ponto */
     function tail(o) {
-      var u0 = camera(pos - .5), u1 = camera(pos + .5), cs = Math.cos(yaw), sn = Math.sin(yaw);
-      var vx = (u1[0] - u0[0]) * cs - (u1[1] - u0[1]) * sn;                 /* a cauda inclina para onde o percurso vira */
-      var bend = Math.max(-1, Math.min(1, vx * .8));
+      var bend = Math.sin(pos * .17) * .5;                                  /* balanço suave só da cauda */
       var bx = o[0] - bend * W * .3, by = H * .9, qx = o[0] + bend * W * .03, qy = o[1] + H * .17, L = [], R = [], M = 24;
       for (var i = 0; i <= M; i++) {
         var t = i / M, u = 1 - t;
@@ -193,8 +156,8 @@
       g.fillStyle = fill; g.fill();
     }
     function draw() {
-      cam = camera(pos); yaw = Math.sin(pos * .09) * .5 + Math.sin(pos * .031) * .4;
-      var o = center(), done = pos >= N, at = Math.min(N - 1, Math.floor(pos)), f = done ? 1 : pos - at;
+      yaw = Math.sin(pos * .09) * .5 + Math.sin(pos * .031) * .4;
+      var o = [W / 2, CY], done = pos >= N, at = Math.min(N - 1, Math.floor(pos)), f = done ? 1 : pos - at;
       g.lineCap = g.lineJoin = 'round';
       g.fillStyle = '#e6e0d9'; g.fillRect(0, 0, W, H);
       /* do fundo para a frente */
