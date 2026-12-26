@@ -281,6 +281,7 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-t
 <nav class="nav" id="mainNav">
   <button class="a" onclick="show('garmin',this)">🗓️ Plano Branca</button>
   <button onclick="show('painel',this)">📊 Painel</button>
+  <button id="nav-visuals" onclick="show('visuals',this)">🎨 Visuals</button>
   <button onclick="show('forca',this)">💪 Força</button>
   <button onclick="show('nutricao',this)">🥗 Nutrição</button>
   <button onclick="show('provas',this)">🏅 Provas</button>
@@ -1523,6 +1524,39 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-t
 </div>
 
 <!-- ═══════════════ PROVAS ═══════════════ -->
+<style>
+#visuals-root{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:16px;align-items:start}
+.vz-wide{grid-column:1/-1}
+.vz-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;min-width:0}
+.vz-card canvas{display:block;width:100%}
+.vz-title{font-weight:900;margin-bottom:10px}
+.vz-note{font-size:12px;color:var(--muted);margin:6px 0}
+.vz-globe{position:relative;max-width:520px;margin:0 auto}
+.vz-globe .vz-over{position:absolute;top:0;left:0}
+.vz-month{font-size:11px;font-weight:800;color:var(--accent);text-align:center;margin-top:8px;min-height:16px}
+.vz-big{font-size:56px;font-weight:900;text-align:center;line-height:1.1;font-variant-numeric:tabular-nums}
+.vz-big small{font-size:18px}
+.vz-sub{font-size:12px;color:var(--muted);text-align:center}
+.vz-btn{display:block;margin:10px auto 0;background:none;border:1px solid var(--border);color:inherit;border-radius:20px;padding:6px 14px;cursor:pointer}
+.vz-months{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.vz-months b{font-size:10px;margin-right:6px}.vz-months span{font-size:10px;color:var(--muted)}
+.vz-fact{border-top:1px solid var(--border);padding:12px 0;font-size:13px}
+.vz-fact strong{font-size:34px;color:var(--accent);margin-right:6px}
+.vz-fact span{display:block;font-size:11px;color:var(--muted)}
+.vz-bars{display:flex;gap:4px;align-items:flex-end;margin-top:12px}
+.vz-bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:10px;color:var(--muted)}
+.vz-bar i{display:block;width:60%;background:#c5c9d6;border-radius:2px}
+.vz-bar.on i{background:var(--accent)}.vz-bar em{font-style:normal;min-height:13px}
+.vz-heat{display:grid;grid-template-columns:28px repeat(31,1fr);gap:2px;align-items:center}
+.vz-heat b{font-size:9px;color:var(--muted)}
+.vz-heat i{aspect-ratio:1;border-radius:2px;background:rgba(255,255,255,.06)}
+.vz-type{font-size:40px;font-weight:900;color:var(--accent)}
+.vz-clock{max-width:240px;margin:14px auto 0}
+</style>
+<div class="page" id="p-visuals">
+  <div id="visuals-root"></div>
+</div>
+
 <div class="page" id="p-provas">
   <div class="ph">🏅 Provas — Calendário 2026/27</div>
   <p class="ps">2 provas no horizonte. Clique em uma prova para ver o detalhe completo.</p>
@@ -1855,5 +1889,6 @@ if (tb) trailObs.observe(tb);
 })();
 </script>
 <script src="painel.js?v=1"></script>
+<script src="visuals.js"></script>
 </body>
 </html>

@@ -174,3 +174,10 @@ not automatic logic.
 
 Prefer the `/update-dashboard` skill, which encodes the fetch → add-dated-row →
 mini-bars → div-integrity → deltas → commit → push routine.
+
+## Aba Visuals (desde 26/12/2026)
+
+`#p-visuals` + `visuals.js` desenham `visuals.json`. **A cada atualização do
+dashboard**, rode `~/scheduled-agent/.venv/bin/python build_visuals.py` e inclua
+`visuals.json` no commit. O site é público: o JSON guarda só o formato dos
+trajetos (nunca coordenadas; 200 m cortados em cada ponta).
