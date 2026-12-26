@@ -100,40 +100,65 @@
     /* sums[i] = totais antes da atividade i; a profundidade i é a posição dela no túnel */
     var sums = [{ km: 0, up: 0, s: 0 }];
     acts.forEach(function (a, n) { var p = sums[n]; sums.push({ km: p.km + a.km, up: p.up + a.up, s: p.s + a.s }); });
-    var routes = acts.map(function (a, n) {
+    /* todas as saídas partem do mesmo ponto, na escala real (km) e no mesmo plano:
+       assim elas se sobrepõem em volta de casa, como num mapa */
+    var routes = acts.map(function (a) {
       if (!a.p) return null;
-      var tilt = (rnd(n, 11) - .5) * 2.1, roll = (rnd(n, 12) - .5) * .8, r = 1.05 + Math.sqrt(a.km) * .11;
-      var ox = (rnd(n, 13) - .5) * .5, oy = (rnd(n, 14) - .5) * .5, pts = [];
-      var ct = Math.cos(tilt), st = Math.sin(tilt), cr = Math.cos(roll), sr = Math.sin(roll);
-      for (var i = 0; i < a.p.length; i += 2) {
-        var x = a.p[i] / 100 * r, y = a.p[i + 1] / 100 * r, x2 = x * cr - y * sr, y2 = x * sr + y * cr;
-        pts.push([x2 + ox, y2 * ct + oy, y2 * st * .7]);       /* inclinado: dá o efeito 3D */
-      }
-      return pts;
+      var p = a.p, L = 0, i, pts = [], at = [0];
+      for (i = 2; i < p.length; i += 2) { L += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]); at.push(L); }
+      var k = Math.max(a.km - .4, .5) / (L || 1) / .95;                /* 1 unidade = 0,95 km */
+      for (i = 0; i < p.length; i += 2) pts.push([(p[i] - p[0] * .45) * k, (p[1] * .45 - p[i + 1]) * k]);   /* entre a largada e o centro */
+      return { pts: pts, at: at.map(function (d) { return d / (L || 1); }) };
     });
-
-    var RATE = 3.5, N = acts.length, pos = 0, rate = 1, last = null, raf = 0, seen = false, paused = calm;
-    var F = W * .62, CY = H * .47, EYE = .45, NEAR = .12;
-    function center() {
-      return [W / 2 + Math.sin(pos * .21) * W * .055 + Math.sin(pos * .083) * W * .035, CY + Math.sin(pos * .13) * H * .018];
+    /* onde o corredor está: a posição avança pela linha do treino atual */
+    function runner(t) {
+      var i = Math.max(0, Math.min(acts.length - 1, Math.floor(t)));
+      while (i > 0 && !routes[i]) i--;
+      var r = routes[i];
+      if (!r) return [0, 0];
+      var f = Math.max(0, Math.min(1, t - i)), j = 1;
+      while (j < r.at.length - 1 && r.at[j] < f) j++;
+      var q = Math.max(0, Math.min(1, (f - r.at[j - 1]) / ((r.at[j] - r.at[j - 1]) || 1))), a = r.pts[j - 1], b = r.pts[j];
+      return [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q];
     }
-    function drawRoute(pts, depth, o, color, width, glow) {
+    /* câmera: média do caminho recente (sem sacudir), sempre igual para o mesmo instante */
+    function camera(t) {
+      var x = 0, y = 0, total = 0;
+      for (var k = -6; k <= 6; k++) {
+        var p = runner(t + k * .14), w = 7 - Math.abs(k);
+        x += p[0] * w; y += p[1] * w; total += w;
+      }
+      return [x / total, y / total];
+    }
+
+    var RATE = 5, N = acts.length, pos = 0, rate = 1, last = null, raf = 0, seen = false, paused = calm;
+    var F = W * .7, CY = H * .47, EYE = .55, NEAR = .14, COS = Math.cos(.82), SIN = Math.sin(.82), cam = [0, 0], yaw = 0;
+    function center() {
+      return [W / 2 + Math.sin(pos * .21) * W * .03, CY + Math.sin(pos * .13) * H * .012];
+    }
+    function drawRoute(r, depth, o, color, width, glow) {
+      var cs = Math.cos(yaw), sn = Math.sin(yaw);
       g.beginPath();
-      var pen = false, prev = null;
-      for (var i = 0; i < pts.length; i++) {
-        var p = pts[i], z = depth + p[2] + EYE;
+      var pen = false;
+      for (var i = 0; i < r.pts.length; i++) {
+        var dx = r.pts[i][0] - cam[0], dy = r.pts[i][1] - cam[1], x = dx * cs - dy * sn, y = dx * sn + dy * cs;
+        var z = depth + EYE + y * SIN * .45;            /* plano inclinado: longe para cima, perto para baixo */
         if (z < NEAR) { pen = false; continue; }
-        var x = o[0] + F * p[0] / z, y = o[1] + F * p[1] / z;
-        if (pen) g.lineTo(x, y); else g.moveTo(x, y);
+        var sx = o[0] + F * x / z, sy = o[1] - F * y * COS / z;
+        if (pen) g.lineTo(sx, sy); else g.moveTo(sx, sy);
         pen = true;
       }
-      var w = Math.max(.45, Math.min(width * 2.6, width * 2.2 / (depth + EYE + 1)));
+      var w = Math.max(.45, Math.min(width * 2.8, width * 2.2 / (depth + EYE + 1)));
+      g.globalAlpha = Math.max(0, Math.min(1, (depth + EYE - NEAR) / .45));   /* some ao passar pela câmera */
       if (glow) { g.strokeStyle = 'rgba(248,72,16,.16)'; g.lineWidth = w * 3.4; g.stroke(); }
       g.strokeStyle = color; g.lineWidth = w; g.stroke();
+      g.globalAlpha = 1;
     }
     /* cauda: curva lisa que sai de baixo e afina até o ponto */
     function tail(o) {
-      var bend = Math.cos(pos * .21) * .75 + Math.cos(pos * .083) * .25;
+      var u0 = camera(pos - .5), u1 = camera(pos + .5), cs = Math.cos(yaw), sn = Math.sin(yaw);
+      var vx = (u1[0] - u0[0]) * cs - (u1[1] - u0[1]) * sn;                 /* a cauda inclina para onde o percurso vira */
+      var bend = Math.max(-1, Math.min(1, vx * .8));
       var bx = o[0] - bend * W * .3, by = H * .9, qx = o[0] + bend * W * .03, qy = o[1] + H * .17, L = [], R = [], M = 24;
       for (var i = 0; i <= M; i++) {
         var t = i / M, u = 1 - t;
@@ -149,17 +174,18 @@
       g.fillStyle = fill; g.fill();
     }
     function draw() {
+      cam = camera(pos); yaw = Math.sin(pos * .09) * .5 + Math.sin(pos * .031) * .4;
       var o = center(), done = pos >= N, at = Math.min(N - 1, Math.floor(pos)), f = done ? 1 : pos - at;
       g.lineCap = g.lineJoin = 'round';
       g.fillStyle = '#e6e0d9'; g.fillRect(0, 0, W, H);
       /* do fundo para a frente */
-      for (var i = Math.min(N - 1, at + 34); i >= Math.max(0, at - 1); i--) {
-        var pts = routes[i];
-        if (!pts) continue;
-        var k = i - pos, depth = k * .55;
-        if (k < 3) drawRoute(pts, depth, o, 'rgba(242,62,12,.95)', 2.3, true);
-        else if (k < 8) drawRoute(pts, depth, o, 'rgba(18,16,14,' + Math.min(.88, .88 - (k - 6) * .2) + ')', 2);
-        else drawRoute(pts, depth, o, 'rgba(40,36,32,' + Math.max(.05, .38 - (k - 8) * .013) + ')', 1.6);
+      for (var i = Math.min(N - 1, at + 46); i >= Math.max(0, at - 1); i--) {
+        var r = routes[i];
+        if (!r) continue;
+        var k = i - pos, depth = k * .27;
+        if (k < 2.6) drawRoute(r, depth, o, 'rgba(242,62,12,.95)', 1.6, true);
+        else if (k < 11) drawRoute(r, depth, o, 'rgba(18,16,14,' + Math.min(.88, .88 - (k - 9) * .2) + ')', 1.9);
+        else drawRoute(r, depth, o, 'rgba(40,36,32,' + Math.max(.05, .4 - (k - 11) * .01) + ')', 1.5);
       }
       tail(o);
       g.fillStyle = '#111'; g.beginPath(); g.arc(o[0], o[1], Math.max(4.5, W * .014), 0, 6.2832); g.fill();
