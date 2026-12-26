@@ -7,7 +7,7 @@ from garminconnect import Garmin
 HERE = pathlib.Path(__file__).parent
 OUT = HERE / 'visuals.json'
 CACHE = pathlib.Path.home() / '.cache' / 'uai-visuals'   # coordenadas ficam fora do repo
-TRIM_M, POINTS = 200, 90
+TRIM_M, POINTS = 200, 220
 year = datetime.date.today().year
 
 def dist(a, b):
