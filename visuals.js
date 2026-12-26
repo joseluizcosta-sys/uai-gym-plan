@@ -195,7 +195,9 @@
 
       var a = acts[at], s0 = sums[at], s1 = sums[at + 1];
       function mix(key) { return s0[key] + (s1[key] - s0[key]) * f; }
-      month.textContent = a.d.slice(8) + ' ' + MES[+a.d.slice(5, 7) - 1] + ' · ' + String(a.km.toFixed(1)).replace('.', ',') + ' km';
+      month.innerHTML = '';
+      el('b', null, null, month).textContent = a.loc || '';
+      el('span', null, a.d.slice(8) + ' ' + MES[+a.d.slice(5, 7) - 1] + ' · ' + String(a.km.toFixed(1)).replace('.', ',') + ' km', month);
       big.innerHTML = num(mix('km')) + (done ? '<small> km</small>' : '');
       sub.innerHTML = '<i>' + (at + 1) + (at ? ' atividades' : ' atividade') + '</i><i>' + num(mix('s') / 3600) + ' horas</i><i>+' + num(mix('up')) + ' m</i>';
     }

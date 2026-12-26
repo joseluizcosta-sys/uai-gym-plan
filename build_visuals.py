@@ -53,7 +53,8 @@ for a in c.get_activities_by_date(f'{year}-01-01', datetime.date.today().isoform
     start = a['startTimeLocal']
     acts.append({'d': start[:10], 'h': int(start[11:13]), 'km': round(a['distance'] / 1000, 2),
                  's': round(a.get('duration') or 0), 'up': round(a.get('elevationGain') or 0),
-                 'p': shape(pts) if len(pts) > 1 else None})
+                 'p': shape(pts) if len(pts) > 1 else None,
+                 'loc': (a.get('locationName') or '').strip()})   # só o município
 acts.sort(key=lambda x: (x['d'], x['h']))
 assert acts, 'nenhuma atividade'
 OUT.write_text(json.dumps({'year': year, 'updated': datetime.date.today().isoformat(),
