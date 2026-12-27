@@ -1,15 +1,15 @@
 {
-  "last_updated": "2026-12-26",
+  "last_updated": "2026-12-27",
   "entries": [
     {
-      "date": "2026-12-26",
-      "hrv": 27,
-      "rhr": 56,
-      "sleep_score": 69,
-      "sleep_hours": 7.0,
-      "body_battery_peak": 51,
-      "body_battery_end": 51,
-      "steps": 674,
+      "date": "2026-12-27",
+      "hrv": 25,
+      "rhr": 54,
+      "sleep_score": 74,
+      "sleep_hours": 8.8,
+      "body_battery_peak": 57,
+      "body_battery_end": 57,
+      "steps": 273,
       "weight": null,
       "body_fat": null,
       "activities": [
@@ -27,6 +27,37 @@
             "z2_sec": 0,
             "z3_sec": 0,
             "z4_sec": 0,
+            "z5_sec": 0
+          }
+        }
+      ]
+    },
+    {
+      "date": "2026-12-26",
+      "hrv": 27,
+      "rhr": 56,
+      "sleep_score": 69,
+      "sleep_hours": 7.0,
+      "body_battery_peak": 51,
+      "body_battery_end": 5,
+      "steps": 35771,
+      "weight": null,
+      "body_fat": null,
+      "activities": [
+        {
+          "type": "run",
+          "name": "Nova Friburgo Corrida",
+          "distance_km": 29.79,
+          "duration_min": 214.9,
+          "pace_min_per_km": "7:12",
+          "hr_avg": 124,
+          "elevation_gain_m": 181,
+          "training_load": 278.0,
+          "hr_zones": {
+            "z1_sec": 1814,
+            "z2_sec": 3941,
+            "z3_sec": 4161,
+            "z4_sec": 2924,
             "z5_sec": 0
           }
         }
@@ -1932,37 +1963,6 @@
             "z2_sec": 734,
             "z3_sec": 2634,
             "z4_sec": 80,
-            "z5_sec": 0
-          }
-        }
-      ]
-    },
-    {
-      "date": "2026-10-28",
-      "hrv": 31,
-      "rhr": 54,
-      "sleep_score": 69,
-      "sleep_hours": 5.5,
-      "body_battery_peak": 61,
-      "body_battery_end": 36,
-      "steps": 5101,
-      "weight": null,
-      "body_fat": null,
-      "activities": [
-        {
-          "type": "swim",
-          "name": "Natação em piscina",
-          "distance_km": 1.23,
-          "duration_min": 45.7,
-          "pace_min_per_km": null,
-          "hr_avg": 113,
-          "elevation_gain_m": null,
-          "training_load": 37.8,
-          "hr_zones": {
-            "z1_sec": 816,
-            "z2_sec": 1574,
-            "z3_sec": 325,
-            "z4_sec": 0,
             "z5_sec": 0
           }
         }
