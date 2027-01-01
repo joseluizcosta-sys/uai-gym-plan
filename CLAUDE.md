@@ -91,6 +91,11 @@ not automatic logic.
   ficha de `#p-forca` (`.ex`): manter essa marcação. **Não depende de `#p-garmin`.** No topo fica a
   semana do plano (`week()`), com fase vinda de `RACES` (`taper` em semanas, `rest` em dias);
   "Feito e programado" compara o realizado com tudo o que o coach publicou.
+  **Insights** (`insights()`): fatos da semana anterior e dos próximos treinos calculados no
+  navegador a partir de `athlete_data.json`, `garmin_metrics.json` e `feedback.json`; estudos vêm de
+  `studies.json` (PubMed, com PMID e DOI conferidos). Nunca escrever estudo de memória, nem pôr a
+  idade exata do José na página. Texto novo: descrever associação, não causa, e deixar conduta de dor
+  para a coach e o fisioterapeuta.
   Rótulos ao passar o mouse: `hov`/`hovp`; em outras abas, `window.dashTip`.
   Ao mudar `painel.js`/`painel.css`, suba o `?v=` no `index.html`. Provas-alvo do cabeçalho:
   constante `RACES`. A fadiga muscular é uma estimativa por carga, não uma medição.

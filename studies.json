@@ -1,0 +1,24 @@
+{
+ "fonte": "PubMed",
+ "verificado": "2027-01-01",
+ "faixa": "50 a 59 anos",
+ "temas": {
+  "taper": [{"pmid": "34651125", "doi": "10.3389/fspor.2021.735220", "ref": "Smyth e Lawlor, 2021", "idade": "amadores", "amostra": "mais de 158 mil maratonistas amadores", "achado": "Quem reduziu o volume de forma progressiva por 3 semanas terminou a maratona 2,6% mais rápido (mediana) do que quem quase não reduziu.", "limite": "Maratona, não ultra. Associação, sem recorte por idade."}],
+  "sono_prova": [
+   {"pmid": "42952135", "doi": "10.1177/19417381261494498", "ref": "Brown e cols., 2026", "idade": "ultra", "amostra": "revisão de 9 estudos, 2.262 ultramaratonistas", "achado": "Dormir mais nos dias antes da prova esteve associado a tempos melhores.", "limite": "Estudos de observação: não provam causa."},
+   {"pmid": "29742118", "doi": "10.1371/journal.pone.0194705", "ref": "Martin e cols., 2018", "idade": "ultra", "amostra": "636 ultramaratonistas", "achado": "74% têm uma estratégia de sono para antes da prova. A principal é dormir mais à noite e cochilar de dia.", "limite": "Questionário, sem recorte por idade."}],
+  "sono": [{"pmid": "41797846", "doi": "10.3389/fphys.2026.1730135", "ref": "Xu e cols., 2026", "idade": "amadores", "amostra": "corredores amadores com relógio Garmin, acompanhados por 1 ano", "achado": "Noites curtas foram seguidas de ritmo mais lento no dia seguinte, e cargas altas, de VFC menor e menos sono profundo.", "limite": "Média de sono do grupo: 6,6 h. Associação, não causa."}],
+  "vfc": [{"pmid": "35894977", "doi": "10.1123/ijspp.2022-0145", "ref": "Nuuttila e cols., 2022", "idade": "amadores", "amostra": "até 23 corredores amadores", "achado": "A VFC noturna é uma medida estável e cai na noite seguinte a um esforço máximo; depois de treino leve, não muda.", "limite": "Grupo pequeno, sem recorte por idade."}],
+  "panturrilha": [
+   {"pmid": "16603885", "doi": "10.1097/00042752-200603000-00011", "ref": "McKean e cols., 2006", "idade": "40+", "amostra": "2.886 corredores, 34% com 40 anos ou mais", "achado": "Lesões de panturrilha, tendão de Aquiles e posterior da coxa foram mais comuns nos corredores de 40 anos ou mais.", "limite": "Questionário sobre o ano anterior."},
+   {"pmid": "28259848", "doi": "10.1136/bjsports-2016-097177", "ref": "Green e Pizzari, 2017", "idade": "atletas", "amostra": "revisão de 10 estudos, 5.397 atletas", "achado": "Idade e lesão anterior na panturrilha foram os fatores mais ligados a uma nova lesão.", "limite": "Quase todos de esportes de bola; qualidade dos estudos limitada."}],
+  "calor": [
+   {"pmid": "24812643", "doi": "10.1152/japplphysiol.00123.2014", "ref": "Larose e cols., 2014", "idade": "50–54 anos", "amostra": "60 homens, com um grupo só de 50 a 54 anos", "achado": "A 35 °C, os grupos de 40 a 70 anos acumularam de 13% a 85% mais calor no corpo que os de 20 a 30, conforme a umidade.", "limite": "Exercício em laboratório, não corrida. A temperatura central não foi diferente."},
+   {"pmid": "34054573", "doi": "10.3389/fphys.2021.654544", "ref": "Knechtle e cols., 2021", "idade": "por faixa etária", "amostra": "869 mil chegadas na Maratona de Berlim", "achado": "Máximas acima de 15 °C pioraram o tempo dos corredores a partir de 35–40 anos.", "limite": "Maratona de rua, dados por edição da prova."}],
+  "deriva": [{"pmid": "35511416", "doi": "10.1007/s40279-022-01680-5", "ref": "Smyth e cols., 2022", "idade": "amadores", "amostra": "82.303 maratonistas amadores", "achado": "Quanto mais cedo e mais a FC se descola do ritmo, pior tende a ser o tempo final. Em média isso começou no km 25.", "limite": "Sem recorte por idade e sem controle da temperatura."}],
+  "corre_anda": [{"pmid": "25467199", "doi": "10.1016/j.jsams.2014.11.010", "ref": "Hottenrott e cols., 2016", "idade": "não elite", "amostra": "42 corredores não elite, em ensaio randomizado", "achado": "Alternar corrida e caminhada deu tempo de maratona parecido, com menos dor muscular e cansaço no fim.", "limite": "Não reduziu o esforço do coração. Maratona, não ultra."}],
+  "recuperacao": [
+   {"pmid": "27433963", "doi": "10.1249/MSS.0000000000000935", "ref": "Doering e cols., 2016", "idade": "53 ± 2 anos", "amostra": "5 triatletas de 53 ± 2 anos e 6 de 27 ± 2", "achado": "Depois de corrida em descida, os mais velhos reconstruíram músculo mais devagar (1,49% contra 1,70% por dia).", "limite": "Só 11 atletas."},
+   {"pmid": "20703499", "doi": "10.1007/s00421-010-1597-1", "ref": "Easthope e cols., 2010", "idade": "46 ± 6 anos", "amostra": "23 atletas treinados, trail de 55 km", "achado": "O dano muscular foi parecido com o dos jovens, mas a recuperação foi mais lenta nos master.", "limite": "Medido só até 72 h depois."}]
+ }
+}

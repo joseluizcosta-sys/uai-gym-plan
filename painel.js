@@ -583,14 +583,104 @@ function sources() {
     card('🔄 Atualização', null, [['Atividades e saúde (sync diário)', dm(SYNC)], ['Histórico, prontidão e etapas dos treinos', dm(SNAP)], ['Atividades em 2027', String(A.length)], ['Treinos planejados à frente', fut.length ? `${fut.length}, até ${dm(fut.map(p => p.d).sort().pop())}` : 'nenhum'], ['Exercícios na ficha de força', String(FORCA.length)]].map(r => h('div', { class: 'pn-kv' }, h('span', {}, r[0]), h('b', {}, r[1]))))));
 }
 
+// ── insights: fatos calculados aqui, estudos de studies.json (conferidos no PubMed) ──
+let FB = null, ST = null;
+const DOR = ['panturrilha', 'joelho', 'pe', 'costas', 'coxa', 'dor'];
+function insights() {
+  const med1 = l => { const v = l.filter(x => x != null); return v.length ? sum(v, x => x) / v.length : null; };
+  const W = m => { // resumo de uma semana
+    const a = iso(m), b = iso(add(m, 6)), l = ALL.filter(x => x.d >= a && x.d <= b && real(x)), H = HEALTH.filter(e => e.date >= a && e.date <= b), pe = l.filter(x => x.s === 'run' || x.s === 'walk'), z = [0, 1, 2, 3, 4].map(i => sum(l, x => x.z && x.z[i])), zt = sum(z, x => x);
+    const s = H.map(e => e.sleep_hours).filter(x => x != null);
+    return { a, b, l, load: sum(l, loadOf), min: sum(l, x => x.min), pe: sum(pe, x => x.km), sono: med1(s), noites: s.length, curtas: s.filter(x => x < 6).length, hrv: med1(H.map(e => e.hrv)), rhr: med1(H.map(e => e.rhr)), leve: zt ? (z[0] + z[1]) / zt * 100 : null, pront: med1(Object.keys(READY).filter(d => d >= a && d <= b).map(d => READY[d])) };
+  };
+  const hoje = monday(now), m0 = add(hoje, -7), w = W(m0), t = W(hoje), base = [1, 2, 3, 4].map(i => W(add(m0, -7 * i))).filter(x => x.l.length), B = k => med1(base.map(x => x[k]));
+  const dif = (v, b) => { const p = (v / b - 1) * 100; return Math.abs(p) < 3 ? 'igual à' : `${nf(Math.abs(p))}% ${p > 0 ? 'acima da' : 'abaixo da'}`; };
+  const tr = (FB && FB.treinos || []).slice().sort((a, b) => a.d < b.d ? -1 : 1), trW = tr.filter(x => x.d >= w.a && x.d <= w.b), rec = tr.slice(-5);
+  const sobe = x => { const q = (x.resistencia || []).join(' ').match(/subiu ([\d,]+) bpm por hora/); return q ? +q[1].replace(',', '.') : null; };
+  const ant = [], prox = [];
+  const est = k => ((ST && ST.temas[k]) || []).map(e => h('div', { class: 'pn-est' }, h('div', {}, h('b', { class: 'i' }, e.idade), ' ' + e.achado), h('div', { class: 'pn-mut' }, h('a', { href: 'https://doi.org/' + e.doi, target: '_blank', rel: 'noopener' }, e.ref), ` · ${e.amostra}. ${e.limite}`)));
+  const bloco = (ic, tt, fatos, temas, acao) => h('div', { class: 'pn-card pn-ins' }, h('h3', {}, ic + ' ' + tt), h('ul', {}, fatos.filter(Boolean).map(f => h('li', {}, f))),
+    acao && h('p', { class: 'ac' }, acao), ...(l => [l[0] && h('div', { class: 'pn-e1' }, h('div', { class: 'pn-mut' }, '📚 O que dizem os estudos'), l[0]), l.length > 1 && h('details', {}, h('summary', {}, l.length > 2 ? `Mais ${l.length - 1} estudos` : 'Mais um estudo'), l.slice(1))])(temas.flatMap(est)));
+
+  // ── semana anterior ──
+  if (w.l.length) {
+    const pl = PLANALL.filter(p => p.s !== 'race' && p.d >= w.a && p.d <= w.b), ok = pl.filter(p => w.l.some(x => x.d === p.d && (p.s === 'swim') === (x.s === 'swim'))), f = fase(m0), taper = f && f[0] === 'Taper', alta = base.length && w.load > B('load') * 1.03;
+    ant.push(bloco('🏋️', base.length ? `Carga ${dif(w.load, B('load'))} média${taper && w.load > B('load') * .97 ? ', em semana de taper' : ''}` : 'Carga da semana', [
+      `${hm(w.min)} de treino e ${nf(w.pe)} km a pé. Carga ${nf(w.load)}` + (base.length ? `, contra ${nf(B('load'))} por semana nas ${base.length} anteriores.` : '.'),
+      pl.length && `${ok.length} de ${pl.length} treinos planejados feitos no dia marcado.`,
+      w.leve != null && `${nf(w.leve)}% do tempo nas zonas leves (Z1 e Z2)` + (B('leve') != null ? `; a média anterior era ${nf(B('leve'))}%.` : '.')],
+      taper ? ['taper'] : [], taper && alta ? 'O volume ainda não tinha começado a cair. Veja abaixo como ficam os próximos dias.' : null));
+  }
+  if (w.sono != null) ant.push(bloco('🌙', `Sono: ${nf(w.sono, 1)} h por noite`, [
+    `${w.curtas} de ${w.noites} noites com menos de 6 h.`, B('sono') != null && `Média das ${base.filter(x => x.sono != null).length} semanas anteriores: ${nf(B('sono'), 1)} h.`,
+    (c => `Nos últimos ${c.length} dias, ${c.filter(e => e.sleep_hours < 6).length} noites ficaram abaixo de 6 h.`)(HEALTH.filter(e => e.sleep_hours != null))], ['sono']));
+  { // VFC na manhã seguinte, por carga do dia
+    const ld = {}, hv = {}; ALL.forEach(x => { ld[x.d] = (ld[x.d] || 0) + loadOf(x); }); HEALTH.forEach(e => { if (e.hrv != null) hv[e.date] = e.hrv; });
+    const dias = HEALTH.map(e => ({ c: ld[e.date] || 0, v: hv[iso(add(D(e.date), 1))] })).filter(x => x.v != null), P = dias.filter(x => x.c >= 150), L = dias.filter(x => x.c < 50), mp = med1(P.map(x => x.v)), ml = med1(L.map(x => x.v));
+    if (P.length >= 5 && L.length >= 5) ant.push(bloco('💚', ml - mp >= 1 ? 'Sua VFC cai depois de dias pesados' : 'Sua VFC quase não muda depois de dias pesados', [
+      `Manhã seguinte a dias de carga 150 ou mais: VFC média ${nf(mp, 1)} ms (${P.length} dias). Depois de dias leves ou de descanso: ${nf(ml, 1)} ms (${L.length} dias).`,
+      w.hrv != null && `Na semana: VFC ${nf(w.hrv, 1)} ms e FC de repouso ${nf(w.rhr, 1)} bpm` + (B('hrv') != null ? `; antes, ${nf(B('hrv'), 1)} ms e ${nf(B('rhr'), 1)} bpm.` : '.')], ['vfc']));
+  }
+  const q = trW.filter(x => x.temp != null);
+  if (q.length) {
+    const x = q.slice().sort((a, b) => b.temp - a.temp)[0], s0 = sobe(x);
+    ant.push(bloco('🌡️', `Calor: até ${nf(x.temp)} °C no treino`, [
+      `${dm(x.d)}, ${nf(x.km, 1)} km com ${nf(x.temp)} °C: ` + (s0 != null ? `no mesmo esforço, a FC subiu ${nf(s0, 1)} bpm por hora.` : x.drift != null ? `a FC subiu ${nf(x.drift)}% em relação ao ritmo.` : `FC média de ${x.fc} bpm.`),
+      q.length > 1 && 'Temperaturas da semana: ' + q.map(y => `${nf(y.temp)} °C em ${dm(y.d)}`).join(', ') + '.',
+      'O calor e o cansaço do próprio treino longo se misturam aqui; os dados não separam um do outro.'], ['calor', 'deriva']));
+  }
+  const nome = k => (FB && FB.temas[k] || k).toLowerCase(), dorW = {}, dorR = {};
+  trW.forEach(x => new Set(x.notas.map(n => n.tema).filter(k => DOR.includes(k))).forEach(k => { dorW[k] = (dorW[k] || 0) + 1; }));
+  rec.forEach(x => new Set(x.notas.map(n => n.tema).filter(k => DOR.includes(k))).forEach(k => { (dorR[k] = dorR[k] || []).push(x.d); }));
+  const kd = Object.keys(dorW).sort((a, b) => dorW[b] - dorW[a])[0];
+  if (kd) ant.push(bloco('🦵', `${FB.temas[kd]}: ${dorW[kd]} de ${trW.length} treinos com relato`, [
+    `Nos últimos ${rec.length} treinos com o Running Partner, apareceu em ${dorR[kd] ? dorR[kd].length : 0}` + (dorR[kd] ? `; a última vez em ${dm(dorR[kd][dorR[kd].length - 1])}.` : '.'),
+    'Os relatos são o que você disse no treino, não um diagnóstico.'], kd === 'panturrilha' ? ['panturrilha'] : [], `Vale contar à Branca e ao fisioterapeuta que a ${nome(kd)} se repete${RACES.some(r => r.d >= today && D(r.d) - now < 15 * DAY) ? ', antes da prova' : ''}.`));
+
+  // ── próximos treinos ──
+  const fu = TODO.filter(x => x.s !== 'race'), race = RACES.find(r => r.d >= today), falta = race ? Math.round((D(race.d) - D(today)) / DAY) : 999, p1 = fu.find(x => x.s === 'run' && (falta > 60 || x.d < race.d)), misto = x => /caminhada/i.test(x.n + ' ' + (x.p ? x.p.steps.map(y => y.n).join(' ') : '')) && /corrida/i.test(x.n);
+  if (p1) {
+    const plDe = d => PLANALL.find(p => p.d === d && p.s === 'run'), mx = misto(p1), par = ALL.filter(x => x.s === 'run' && x.km >= 5 && x.d < p1.d && plDe(x.d) && misto({ n: plDe(x.d).n, p: plDe(x.d) }) === mx).slice(-3).reverse(), seg = fu.filter(x => x.s === 'run' && x.d > p1.d)[0];
+    prox.push(bloco('🏃', `${dm(p1.d)}: ${p1.n}`, [resumo(p1.p) && resumo(p1.p) + '.',
+      par.length && `Seus últimos treinos ${mx ? 'de corrida com caminhada' : 'contínuos'}: ` + par.map(x => `${nf(x.km)} km a ${ms(x.min / x.km)}/km, FC ${x.hr} (${dm(x.d)})`).join('; ') + '.',
+      par.length && `Nesse ritmo, ${nf(p1.km)} km levam de ${hm(p1.km * Math.min(...par.map(x => x.min / x.km)))} a ${hm(p1.km * Math.max(...par.map(x => x.min / x.km)))}.`.replace(/de (.+) a \1\./, 'cerca de $1.'),
+      seg && `Depois, ${dm(seg.d)}: ${seg.n}.` + (/poder[áa] descansar/i.test(seg.p.desc) ? ' A Branca deixou o descanso como opção.' : '')], mx ? ['corre_anda'] : []));
+  }
+  if (t.noites >= 2) {
+    const pior = w.sono != null && t.sono < w.sono - .3, perto = falta <= 14;
+    prox.push(bloco('🔋', pior ? 'Você chega com menos sono' : 'Como você chega aos próximos treinos', [
+      `Desde segunda: ${nf(t.sono, 1)} h por noite` + (w.sono != null ? `, contra ${nf(w.sono, 1)} h na semana anterior.` : '.'),
+      [t.hrv != null && `VFC ${nf(t.hrv, 1)} ms`, t.pront != null && `prontidão ${nf(t.pront)}%` + (w.pront != null ? ` (semana anterior: ${nf(w.pront)}%)` : '')].filter(Boolean).join(' e ') + '.',
+      perto && `${falta ? `Faltam ${falta} ${falta > 1 ? 'dias' : 'dia'}` : 'Hoje é o dia'} para a ${race.n}.`], perto ? ['sono_prova'] : ['sono'], perto && t.sono < 7 && falta ? 'Dormir mais até a prova é o ajuste mais simples que os seus dados e os estudos apontam.' : null));
+  }
+  const tq = tr.filter(x => x.temp != null).slice(-3);
+  if (tq.length && fu.some(x => x.s === 'run') && sum(tq, x => x.temp) / tq.length >= 22) prox.push(bloco('☀️', 'Calor nos próximos treinos', [
+    `Seus últimos ${tq.length} treinos com temperatura registrada: ${tq.map(x => nf(x.temp) + ' °C').join(', ')}.`, (v => v.length ? `Neles, a FC subiu de ${nf(Math.min(...v), 1)} a ${nf(Math.max(...v), 1)} bpm por hora no mesmo esforço.` : null)(tq.map(sobe).filter(x => x != null)), 'O Painel não consulta a previsão do tempo.'], [], 'Sair mais cedo e guiar o esforço pela FC, não pelo ritmo, ajuda a comparar os treinos.'));
+  if (race && falta <= 21) {
+    const pe = fu.filter(x => x.d < race.d && (x.s === 'run' || x.s === 'walk')), km = sum(pe, x => x.km), s1 = t.pe + sum(pe.filter(x => x.d <= t.b), x => x.km);
+    prox.push(bloco('📉', `Até a ${race.n}: ${nf(km)} km a pé`, [`Esta semana fecha em ${nf(s1)} km a pé se você fizer tudo` + (w.pe ? `, contra ${nf(w.pe)} km na anterior (${nf((s1 / w.pe - 1) * 100)}%).` : '.'), `Na semana da prova: ${nf(sum(pe.filter(x => x.d > t.b), x => x.km))} km antes da largada.`], w.l.length && fase(m0) && fase(m0)[0] === 'Taper' ? [] : ['taper']));
+  }
+  const pr = RACES.find(r => { const x = (D(r.d) - D(today)) / DAY; return x <= 14 && x >= -(r.rest || 0); });
+  if (pr) {
+    const dep = fu.filter(x => x.d > pr.d && x.d <= iso(add(D(pr.d), (pr.rest || 14) + 7)));
+    if (dep.length) prox.push(bloco('🔄', `Depois da ${pr.n}: ` + (dep.some(x => x.s === 'run') ? 'volta gradual' : 'sem corrida por enquanto'), [
+      `Até ${dm(dep[dep.length - 1].d)}: ` + ['walk', 'swim', 'run'].map(k => [k, dep.filter(x => x.s === k)]).filter(x => x[1].length).map(([k, l]) => `${l.length} ${({ walk: ['caminhada', 'caminhadas'], swim: ['natação', 'natações'], run: ['corrida', 'corridas'] })[k][l.length > 1 ? 1 : 0]} (${nf(sum(l, x => x.km), k === 'swim' ? 1 : 0)} km)`).join(' e ') + '.'], ['recuperacao'], 'Na sua faixa de idade a recuperação muscular tende a ser mais lenta. Voltar a correr só depois da avaliação da Branca.'));
+  }
+  const grupo = (t, s, l) => [h('h3', { class: 'pn-gh' }, t, h('span', { class: 'pn-mut' }, ' ' + s)), l.length ? h('div', { class: 'pn-grid pn-g-2', style: 'align-items:start' }, l) : h('p', { class: 'pn-mut' }, 'Ainda não há dados suficientes.')];
+  return sec('insights', 'Insights', 'O que os seus dados mostram, ao lado de estudos com atletas amadores e, quando existem, da sua faixa de idade.',
+    grupo('Semana anterior', `${dm(w.a)} a ${dm(w.b)}` + (base.length ? `, comparada às ${base.length} semanas antes dela` : ''), ant), grupo('Próximos treinos', fu.length ? `até ${dm(fu[fu.length - 1].d)}` : '', prox),
+    h('p', { class: 'pn-mut', style: 'margin-top:12px' }, `Fontes: Garmin até ${dm(SYNC)}` + (tr.length ? `; Running Partner até ${dm(tr[tr.length - 1].d)} (${tr.length} treinos)` : '; Running Partner indisponível') + (ST ? `; estudos conferidos no PubMed em ${ST.verificado.split('-').reverse().join('/')}` : '; estudos indisponíveis') + '. São associações, não provas de causa, e não substituem a Branca nem o médico.'));
+}
+
 let started = false;
 async function start() {
   if (started) return; started = true;
   const root = document.getElementById('painel-root'), get = u => fetch(u + '?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw Error(u + ' ' + r.status); return r.json(); });
   try {
-    const [a, m] = await Promise.all([get('athlete_data.json'), get('garmin_metrics.json')]);
+    const [a, m, fb, st] = await Promise.all([get('athlete_data.json'), get('garmin_metrics.json'), get('feedback.json').catch(() => null), get('studies.json').catch(() => null)]);
+    FB = fb; ST = st;
     now = new Date(); today = iso(now); merge(a, m); TODO = planned();
-    const S = [['geral', 'Visão geral', overview], ['volume', 'Volume', volume], ['constancia', 'Constância', consistency], ['desempenho', 'Desempenho', performance_], ['treinos', 'Treinos', calendar], ['fontes', 'Fontes', sources]];
+    const S = [['geral', 'Visão geral', overview], ['insights', 'Insights', insights], ['volume', 'Volume', volume], ['constancia', 'Constância', consistency], ['desempenho', 'Desempenho', performance_], ['treinos', 'Treinos', calendar], ['fontes', 'Fontes', sources]];
     root.replaceChildren(h('div', { class: 'pn-sub' }, S.map(x => h('button', { onclick: () => document.getElementById('pn-' + x[0]).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }) }, x[1]))));
     S.forEach(x => { try { root.append(x[2]()); } catch (e) { console.error(x[0], e); root.append(sec(x[0], x[1], 'Não foi possível montar esta seção: ' + e.message)); } });
     root.append(dlg);

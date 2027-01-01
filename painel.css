@@ -124,3 +124,9 @@ dialog.pn-dlg::backdrop{background:rgba(5,6,8,.72);backdrop-filter:blur(4px)}
 .pn-fp{padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}.pn-fp:last-of-type{border-bottom:0}
 .pn-fp>div:first-child{display:flex;justify-content:space-between;gap:2px 8px;flex-wrap:wrap;margin-bottom:5px}.pn-fp span{color:var(--muted)}.pn-fp span i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
 .pn-fp small{color:var(--muted);font-weight:400}.pn-fp .pn-track{height:6px}
+.pn-gh{font-size:15px;margin:18px 0 10px}
+.pn-ins ul{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.5}.pn-ins li{margin-bottom:4px}
+.pn-ins .ac{font-size:13px;font-weight:700;margin-top:8px;padding-left:10px;border-left:3px solid var(--accent)}
+.pn-e1{margin-top:12px;padding-top:8px;border-top:1px solid var(--border)}.pn-e1 .pn-est{margin-top:4px}
+.pn-est{margin-top:10px;color:var(--text);font-size:13px;line-height:1.5}.pn-est a{color:var(--accent)}
+.pn-est .i{font-size:11px;border:1px solid var(--border);border-radius:10px;padding:1px 8px;margin-right:4px;white-space:nowrap}
