@@ -183,10 +183,9 @@ mini-bars → div-integrity → deltas → commit → push routine.
 
 ## Aba Visuals (desde 26/12/2026)
 
-`#p-visuals` + `visuals.js` desenham `visuals.json`. **A cada atualização do
-dashboard**, rode `~/scheduled-agent/.venv/bin/python build_visuals.py` e inclua
-`visuals.json` no commit. O site é público: o JSON guarda só o formato dos
-trajetos (nunca coordenadas; 200 m cortados em cada ponta).
+Só o medidor do Badwater 267 VR (seção abaixo). Os visuais de 2026 foram retirados em 01/01/2027
+a pedido do José; `visuals.json` e `build_visuals.py` ficaram no repositório, sem uso: não precisa
+mais rodar o script a cada atualização. O código antigo está no histórico do git (commit cce80bb).
 
 ## Medidor Badwater 267 VR (aba Visuals)
 

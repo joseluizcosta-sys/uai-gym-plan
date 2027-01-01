@@ -441,49 +441,6 @@ function consistency() {
 }
 const openDay = k => modal(D(k).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }), byDay[k].length + ' atividades', byDay[k].map(a => h('button', { class: 'pn-row', onclick: () => openAct(a) }, dot(color(a.s)), h('div', {}, h('strong', {}, a.n), h('span', { class: 'pn-mut' }, `${hm(a.min)}${a.km ? ' · ' + nf(a.km, 1) + ' km' : ''}`)), '›')));
 
-function connections() {
-  const from = iso(add(monday(now), -77)), N = A.filter(a => a.d >= from && a.d <= today).map(a => ({ a })), E = [], n = N.length, last = {}, wk = {};
-  N.forEach((p, i) => {
-    const y = 1 - 2 * (i + .5) / n, r = Math.sqrt(1 - y * y), t = i * 2.39996; Object.assign(p, { x: r * Math.cos(t), y, z: r * Math.sin(t) });
-    (last[p.a.s] = last[p.a.s] || []).slice(-2).forEach(j => E.push([j, i, p.a.s])); last[p.a.s].push(i);
-    const w = iso(monday(D(p.a.d))); (wk[w] = wk[w] || []).forEach(j => { if (N[j].a.s !== p.a.s) E.push([j, i, null]); }); wk[w].push(i);
-  });
-  const cv = h('canvas', { role: 'img', 'aria-label': `Rede 3D com ${n} treinos e ${E.length} conexões` }), g = cv.getContext('2d'), mx = Math.max(...N.map(p => loadOf(p.a)), 1);
-  let ya = .4, pi = .25, zm = 1, auto = !reduce, vis = false, drag = null, raf = 0, hot = -1, rec = false, only = 'all', C = null;
-  const rc = d => { const v = READY[d]; return v == null ? '#5b6475' : v >= 60 ? '#1fa870' : v >= 35 ? '#d98a10' : '#e05c5c'; };
-  const ask = () => { if (!raf) raf = requestAnimationFrame(frame); };
-  function frame() {
-    raf = 0; const W = cv.clientWidth, H = cv.clientHeight; if (!W) return;
-    C = C || Object.fromEntries(ORDER.map(k => [k, css('--' + k)]));
-    const r = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(W * r)) { cv.width = Math.round(W * r); cv.height = Math.round(H * r); }
-    if (auto && !drag && hot < 0) ya += .0025;
-    g.setTransform(r, 0, 0, r, 0, 0); g.clearRect(0, 0, W, H);
-    const R = Math.min(W, H) * .42 * zm, c = Math.cos(ya), d = Math.sin(ya), e = Math.cos(pi), f = Math.sin(pi);
-    N.forEach(p => { const x = p.x * c + p.z * d, z = -p.x * d + p.z * c, y = p.y * e - z * f, w = p.y * f + z * e, k = 2.6 / (2.6 - w); p.X = W / 2 + x * R * k * .88; p.Y = H / 2 - y * R * k * .88; p.D = (w + 1) / 2; p.K = k; p.on = only === 'all' || p.a.s === only; });
-    E.forEach(([i, j, sp]) => { const a = N[i], b = N[j], h_ = hot === i || hot === j, on = a.on && b.on; g.globalAlpha = (h_ ? .95 : .12 + .4 * (a.D + b.D) / 2) * (on ? 1 : .12); g.strokeStyle = sp && !rec ? C[sp] : '#c9d1de'; g.lineWidth = h_ ? 2 : sp ? 1.1 : .6; g.beginPath(); g.moveTo(a.X, a.Y); g.lineTo(b.X, b.Y); g.stroke(); });
-    N.slice().sort((a, b) => a.D - b.D).forEach(p => { const q = (2.5 + 6 * Math.sqrt(loadOf(p.a) / mx)) * p.K; g.globalAlpha = (.4 + .6 * p.D) * (p.on ? 1 : .15); g.fillStyle = rec ? rc(p.a.d) : C[p.a.s]; g.beginPath(); g.arc(p.X, p.Y, N[hot] === p ? q + 3 : q, 0, 7); g.fill(); if (N[hot] === p) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.stroke(); } });
-    g.globalAlpha = 1; if (auto && vis) ask();
-  }
-  const near = e => { const b = cv.getBoundingClientRect(), x = e.clientX - b.x, y = e.clientY - b.y; let k = -1, m = 324; N.forEach((p, i) => { if (!p.on) return; const q = (p.X - x) ** 2 + (p.Y - y) ** 2 - p.D * 60; if (q < m) { m = q; k = i; } }); return k; };
-  cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, ya, pi, m: 0 }; cv.setPointerCapture(e.pointerId); });
-  cv.addEventListener('pointermove', e => {
-    if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.m = Math.max(drag.m, Math.abs(dx) + Math.abs(dy)); if (drag.m > 4) { auto = false; hot = -1; hideTip(); } ya = drag.ya + dx * .008; pi = Math.max(-1.4, Math.min(1.4, drag.pi + dy * .008)); return ask(); }
-    const k = near(e); if (k !== hot) { hot = k; ask(); }
-    if (k < 0) hideTip(); else { const a = N[k].a; showTip(e, a.n, [[dm(a.d), SPORT[a.s][0], color(a.s)], [hm(a.min), a.km ? nf(a.km, 1) + ' km' : ''], ...(READY[a.d] != null ? [[READY[a.d] + '%', 'prontidão no dia']] : [])]); }
-  });
-  cv.addEventListener('pointerup', e => { const c = drag && drag.m < 5; drag = null; if (c) { const k = near(e); if (k >= 0) openAct(N[k].a); } });
-  cv.addEventListener('pointercancel', () => { drag = null; });
-  cv.addEventListener('pointerleave', () => { hot = -1; hideTip(); ask(); });
-  new IntersectionObserver(x => { vis = x[0].isIntersecting; if (vis) ask(); }).observe(cv); new ResizeObserver(ask).observe(cv);
-  const leg = h('div', { class: 'pn-leg' }), sp = ORDER.filter(k => N.some(p => p.a.s === k));
-  const setLeg = () => leg.replaceChildren(...(rec ? [['#1fa870', 'Prontidão 60 ou mais'], ['#d98a10', '35 a 59'], ['#e05c5c', 'abaixo de 35'], ['#5b6475', 'sem registro']] : sp.map(k => [color(k), `${SPORT[k][0]} ${N.filter(p => p.a.s === k).length}`])).map(x => h('span', {}, dot(x[0]), x[1])));
-  setLeg();
-  return sec('conexoes', 'Conexões de treino', `Linhas coloridas ligam treinos da mesma modalidade; as claras ligam modalidades diferentes na mesma semana. ${n} treinos · ${E.length} conexões · 12 semanas.`,
-    h('div', { class: 'pn-card' }, h('div', { class: 'pn-filters', style: 'margin:0' }, seg([['all', 'Todas'], ...sp.map(k => [k, SPORT[k][0]])], 'all', v => { only = v; ask(); }, 'Modalidade'), seg([[false, 'Por modalidade'], [true, 'Por recuperação']], false, v => { rec = v; setLeg(); ask(); }, 'Cor dos pontos')),
-      h('div', { class: 'pn-net' }, cv, h('div', { class: 'pn-zoom' }, h('button', { 'aria-label': 'Aproximar', onclick: () => { zm = Math.min(2.4, zm * 1.2); ask(); } }, '+'), h('button', { 'aria-label': 'Afastar', onclick: () => { zm = Math.max(.6, zm / 1.2); ask(); } }, '−'), h('button', { 'aria-label': 'Restaurar', onclick: () => { zm = 1; ya = .4; pi = .25; auto = !reduce; ask(); } }, '↺'))),
-      leg, h('div', { class: 'pn-mut', style: 'margin-top:6px' }, 'Arraste para girar. Toque em um ponto para abrir o treino.')));
-}
-
 function performance_() {
   const from = iso(add(now, -84)), out = [];
   if (FORCA.length) {
@@ -544,7 +501,7 @@ async function start() {
   try {
     const [a, m] = await Promise.all([get('athlete_data.json'), get('garmin_metrics.json')]);
     now = new Date(); today = iso(now); merge(a, m);
-    const S = [['geral', 'Visão geral', overview], ['volume', 'Volume', volume], ['constancia', 'Constância', consistency], ['conexoes', 'Conexões', connections], ['desempenho', 'Desempenho', performance_], ['treinos', 'Treinos', calendar], ['fontes', 'Fontes', sources]];
+    const S = [['geral', 'Visão geral', overview], ['volume', 'Volume', volume], ['constancia', 'Constância', consistency], ['desempenho', 'Desempenho', performance_], ['treinos', 'Treinos', calendar], ['fontes', 'Fontes', sources]];
     root.replaceChildren(h('div', { class: 'pn-sub' }, S.map(x => h('button', { onclick: () => document.getElementById('pn-' + x[0]).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }) }, x[1]))));
     S.forEach(x => { try { root.append(x[2]()); } catch (e) { console.error(x[0], e); root.append(sec(x[0], x[1], 'Não foi possível montar esta seção: ' + e.message)); } });
     root.append(tip, dlg);

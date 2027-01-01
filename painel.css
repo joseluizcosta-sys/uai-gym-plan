@@ -39,7 +39,7 @@ button.pn-card:hover,.pn-row:hover{border-color:var(--accent)}
 @media(max-width:640px){.pn-fat{grid-template-columns:1fr}.pn-body canvas{height:430px!important}}
 .pn-body{position:relative;text-align:center}
 .pn-body canvas{width:100%;height:560px;display:block;cursor:grab;touch-action:pan-y}
-.pn-body canvas:active,.pn-net canvas:active{cursor:grabbing}
+.pn-body canvas:active{cursor:grabbing}
 .pn-body input[type=range]{width:min(220px,80%);accent-color:var(--accent)}
 .pn-mus{list-style:none;display:grid;gap:3px}
 .pn-mus button{width:100%;display:grid;grid-template-columns:1fr 60px 38px;gap:8px;align-items:center;background:none;border:0;border-radius:6px;color:inherit;font-size:12px;padding:4px 6px;text-align:left;cursor:pointer}
@@ -64,8 +64,6 @@ button.pn-card:hover,.pn-row:hover{border-color:var(--accent)}
 .pn-row i{width:4px;align-self:stretch;border-radius:2px;flex-shrink:0}
 .pn-row div{flex:1;min-width:0}.pn-row strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pn-heat{overflow-x:auto}
-.pn-net{position:relative}
-.pn-net canvas{width:100%;height:440px;display:block;cursor:grab;touch-action:pan-y}
 .pn-zoom{position:absolute;right:10px;bottom:10px;display:flex;gap:4px}
 .pn-zoom button,.pn-calnav>button{width:34px;height:34px;border-radius:8px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-size:15px;cursor:pointer}
 .pn-calnav{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
