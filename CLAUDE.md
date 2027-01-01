@@ -96,6 +96,9 @@ not automatic logic.
   `studies.json` (PubMed, com PMID e DOI conferidos). Nunca escrever estudo de memória, nem pôr a
   idade exata do José na página. Texto novo: descrever associação, não causa, e deixar conduta de dor
   para a coach e o fisioterapeuta.
+  **Previsão do tempo**: Open-Meteo, buscada no navegador a cada abertura (`buscaClima()`), sem
+  chave. São Paulo para os treinos; para prova em até 15 dias, os pontos em `loc` de `RACES`.
+  Prova nova precisa de `loc`. Se o serviço falhar, o Painel segue sem a previsão.
   Rótulos ao passar o mouse: `hov`/`hovp`; em outras abas, `window.dashTip`.
   Ao mudar `painel.js`/`painel.css`, suba o `?v=` no `index.html`. Provas-alvo do cabeçalho:
   constante `RACES`. A fadiga muscular é uma estimativa por carga, não uma medição.
