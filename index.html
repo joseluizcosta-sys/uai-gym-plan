@@ -868,14 +868,12 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-t
     <div id="ps-out"></div>
     <div class="nt-bk"><button type="button" id="ps-exp">Baixar backup</button><label>Restaurar backup<input type="file" id="ps-imp" accept="application/json,.json"></label></div>
     <details id="ps-sync" class="nt-sync">
-      <summary>🔄 Ver em todos os aparelhos: <span id="ps-st"></span></summary>
-      <p class="nt-mut">Os pesos são criptografados neste navegador antes de sair daqui. Quem abrir o site não consegue lê-los sem a sua senha. Guarde a senha: sem ela não há como recuperar os dados em outro aparelho.</p>
+      <summary>🔄 Registrar neste aparelho: <span id="ps-st"></span></summary>
+      <p class="nt-mut">Todos os aparelhos mostram os registros. Para digitar, o computador precisa de um token do GitHub, uma vez só. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--accent)">Criar token ↗</a>, apenas no repositório uai-gym-plan, com a permissão Contents: Read and write.</p>
       <form id="ps-cfg" class="nt-form">
-        <label>Senha (12 ou mais caracteres)<input type="password" name="s" minlength="12" autocomplete="off" required></label>
-        <label>Token do GitHub (só no computador)<input type="password" name="t" autocomplete="off"></label>
+        <label>Token do GitHub<input type="password" name="t" autocomplete="off" required></label>
         <button type="submit">Ativar</button>
       </form>
-      <p class="nt-mut">No celular, digite só a senha. Para criar o token do computador: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" style="color:var(--accent)">GitHub ↗</a>, apenas no repositório uai-gym-plan, com a permissão Contents: Read and write.</p>
       <button type="button" id="ps-off" hidden>Desativar neste aparelho</button>
     </details>
   </section>
@@ -2304,6 +2302,6 @@ if (tb) trailObs.observe(tb);
 </script>
 <script src="painel.js?v=3"></script>
 <script src="visuals.js?v=22"></script>
-<script src="peso.js?v=2"></script>
+<script src="peso.js?v=3"></script>
 </body>
 </html>

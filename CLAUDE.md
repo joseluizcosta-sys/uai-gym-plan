@@ -203,9 +203,8 @@ script descarta testes (<1 km), cópias e falas soltas; nunca publicar a seção
 
 ## Peso antes e depois (aba Nutrição)
 
-`peso.js` guarda em `localStorage` (`peso_treinos`) e, com a sincronização ativa, grava `peso_treinos.enc.json`
-pela API do GitHub, criptografado com a senha do José (PBKDF2 + AES-GCM). Repositório público: nunca gravar os pesos
-abertos, nem pedir ou anotar a senha ou o token. Com token = registra; só com a senha = consulta.
+`peso.js` guarda em `localStorage` (`peso_treinos`) e em `peso_treinos.json` pela API do GitHub, aberto: em 01/01/2027
+o José disse que o peso não é sensível e não quer senha. Com token no navegador = registra; sem token = consulta.
 Suor = antes − depois + bebido (sem duração, a pedido). Teste do suor: relatório Gx Sweat Patch de 09/03/2022.
 
 ## Painel: 2027 em diante, com planejados (01/01/2027)

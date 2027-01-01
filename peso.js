@@ -1,6 +1,6 @@
 /* Aba Nutrição: peso antes e depois do treino → perda de suor.
-   Guarda no navegador (localStorage). Com a sincronização ativa, publica no repositório só o texto criptografado
-   (PBKDF2 + AES-GCM, chave derivada da senha do José). O repositório é público: nunca gravar os pesos abertos. */
+   Grava no navegador e em peso_treinos.json no repositório (aberto: o José disse que não é dado sensível).
+   Todo aparelho lê; só quem tem o token do GitHub registra. */
 (function () {
   var K = 'peso_treinos', form = document.getElementById('ps-form'), out = document.getElementById('ps-out'), msg = document.getElementById('ps-msg');
   if (!form) return;
@@ -21,10 +21,10 @@
   function hoje() { var d = new Date(); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); }
   function mostrar() {
     var l = ler();
-    var leitura = chave() && !token();   // celular: só consulta
+    var leitura = !token();   // sem token: só consulta
     form.hidden = leitura; form.style.display = leitura ? 'none' : '';
     document.getElementById('ps-imp').parentNode.style.display = leitura ? 'none' : '';
-    if (!l.length) { out.innerHTML = '<p class="nt-mut">Nenhum treino registrado ainda.</p>'; return; }
+    if (!l.length) { out.innerHTML = '<p class="nt-mut">Nenhum peso registrado ainda.</p>'; return; }
     var suor = 0;
     out.innerHTML = '<div class="nt-tab"><table><thead><tr><th>Treino</th><th>Antes</th><th>Depois</th><th>Variação</th><th>Bebeu</th><th>Suor</th><th></th></tr></thead><tbody>' + l.map(function (x) {
       var dif = x.p - x.a, pc = dif / x.a * 100, s = Math.max(0, x.a - x.p + x.b / 1000);
@@ -62,32 +62,15 @@
     }).catch(function () { msg.textContent = 'Esse arquivo não é um backup válido.'; }).then(function () { inp.value = ''; });
   });
 
-  /* ---------- Sincronização criptografada ---------- */
-  var URL_API = 'https://api.github.com/repos/joseluizcosta-sys/uai-gym-plan/contents/peso_treinos.enc.json';
-  var TK = 'uai_gh_token', CH = 'peso_chave', VOLTAS = 600000, fila = Promise.resolve();
+  /* ---------- Sincronização ---------- */
+  var URL_API = 'https://api.github.com/repos/joseluizcosta-sys/uai-gym-plan/contents/peso_treinos.json';
+  var TK = 'uai_gh_token', fila = Promise.resolve();
   var st = document.getElementById('ps-st'), cfg = document.getElementById('ps-cfg'), off = document.getElementById('ps-off');
   function token() { try { return localStorage.getItem(TK) || ''; } catch (e) { return ''; } }
-  function chave() { try { return JSON.parse(localStorage.getItem(CH)); } catch (e) { return null; } }
   function b64(b) { var s = ''; new Uint8Array(b).forEach(function (x) { s += String.fromCharCode(x); }); return btoa(s); }
   function un64(t) { return Uint8Array.from(atob(t.replace(/\s/g, '')), function (c) { return c.charCodeAt(0); }); }
   function erro(t) { var e = new Error(t); e.meu = true; return e; }
-  function status(t) { st.textContent = t; off.hidden = !chave(); cfg.style.display = chave() && token() ? 'none' : ''; }
-  async function derivar(senha, salt) {
-    var k = await crypto.subtle.importKey('raw', new TextEncoder().encode(senha.normalize('NFC')), 'PBKDF2', false, ['deriveBits']);
-    return b64(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: un64(salt), iterations: VOLTAS }, k, 256));
-  }
-  function aes(k, uso) { return crypto.subtle.importKey('raw', un64(k), 'AES-GCM', false, [uso]); }
-  async function abrir(pac, k) {
-    try {
-      var b = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: un64(pac.iv) }, await aes(k, 'decrypt'), un64(pac.dados));
-      return JSON.parse(new TextDecoder().decode(b));
-    } catch (e) { throw erro('a senha não confere com a do outro aparelho'); }
-  }
-  async function fechar(obj, c) {
-    var iv = crypto.getRandomValues(new Uint8Array(12));
-    var b = await crypto.subtle.encrypt({ name: 'AES-GCM', iv: iv }, await aes(c.k, 'encrypt'), new TextEncoder().encode(JSON.stringify(obj)));
-    return { v: 1, salt: c.salt, iv: b64(iv), dados: b64(b) };
-  }
+  function status(t) { st.textContent = t; off.hidden = !token(); cfg.style.display = token() ? 'none' : ''; }
   /* null = o arquivo ainda não existe */
   async function baixar(tk) {
     var h = { Accept: 'application/vnd.github+json' }; if (tk) h.Authorization = 'Bearer ' + tk;
@@ -95,7 +78,7 @@
     if (r.status === 404) return null;
     if (r.status === 401 && tk) throw erro('o token do GitHub venceu ou está errado');
     if (!r.ok) throw erro('o GitHub não respondeu (' + r.status + ')');
-    var j = await r.json(); return { sha: j.sha, pac: JSON.parse(new TextDecoder().decode(un64(j.content))) };
+    var j = await r.json(); return { sha: j.sha, dados: JSON.parse(new TextDecoder().decode(un64(j.content))) };
   }
   function juntar(rem) {
     var mortos = {}, por = {};
@@ -111,13 +94,10 @@
   }
   async function rodada() {
     for (var t = 0; t < 4; t++) {
-      var c = chave(), tk = token(); if (!c) return;
-      var rem = await baixar(tk);
-      if (rem && rem.pac.salt !== c.salt) throw erro('a senha foi trocada em outro aparelho; desative e ative de novo');
-      var aberto = rem && await abrir(rem.pac, c.k), tudo = juntar(aberto);
+      var tk = token(), rem = await baixar(tk), aberto = rem && rem.dados, tudo = juntar(aberto);
       mostrar();
       if (!tk || igual(aberto, tudo)) return;
-      var corpo = { message: 'Peso: atualização criptografada', branch: 'main', content: btoa(JSON.stringify(await fechar(tudo, c))) };
+      var corpo = { message: 'Peso antes e depois do treino', branch: 'main', content: b64(new TextEncoder().encode(JSON.stringify(tudo, null, 1) + '\n')) };
       if (rem) corpo.sha = rem.sha;
       var r = await fetch(URL_API, { method: 'PUT', headers: { Authorization: 'Bearer ' + tk, Accept: 'application/vnd.github+json' }, body: JSON.stringify(corpo) });
       if (r.ok) return;
@@ -129,10 +109,9 @@
     throw erro('o GitHub está ocupado; tento de novo depois');
   }
   function sincronizar(salvou) {
-    if (!chave()) { status('desativado'); return Promise.resolve(false); }
     status('sincronizando…');
     return fila = fila.then(rodada).then(function () {
-      status(token() ? 'ativo ✓' : 'ativo ✓ (só consulta)'); if (salvou) msg.textContent = 'Salvo e disponível nos outros aparelhos.'; return true;
+      status(token() ? 'ativo ✓' : 'só consulta'); if (salvou) msg.textContent = 'Salvo e disponível nos outros aparelhos.'; return true;
     }).catch(function (e) {
       var q = e.meu ? e.message : 'sem internet';
       status('⚠️ ' + q); if (/token/.test(q)) cfg.style.display = '';
@@ -142,27 +121,18 @@
   }
   cfg.addEventListener('submit', async function (e) {
     e.preventDefault();
-    var senha = cfg.elements.s.value, novo = cfg.elements.t.value.trim(), tk = novo || token(), antes = chave();
-    try {
-      status('conferindo…');
-      if (!window.crypto || !crypto.subtle) throw erro('este navegador não permite criptografia');
-      var rem = await baixar(tk);
-      if (!rem && !tk) throw erro('ative primeiro no computador, com o token');
-      var salt = rem ? rem.pac.salt : b64(crypto.getRandomValues(new Uint8Array(16))), k = await derivar(senha, salt);
-      if (rem) await abrir(rem.pac, k);
-      if (novo) localStorage.setItem(TK, novo);
-      localStorage.setItem(CH, JSON.stringify({ salt: salt, k: k }));
-      cfg.reset(); mostrar();
-      await sincronizar();
-    } catch (x) { if (antes) localStorage.setItem(CH, JSON.stringify(antes)); status('⚠️ ' + (x.meu ? x.message : 'sem internet')); }
+    var antes = token();
+    localStorage.setItem(TK, cfg.elements.t.value.trim());
+    if (await sincronizar()) cfg.reset(); else if (antes) localStorage.setItem(TK, antes); else localStorage.removeItem(TK);
+    off.hidden = !token(); cfg.style.display = token() ? 'none' : ''; mostrar();
   });
   off.addEventListener('click', function () {
-    localStorage.removeItem(CH); localStorage.removeItem(TK); mostrar(); status('desativado');
+    localStorage.removeItem(TK); mostrar(); status('só consulta');
   });
   var ultima = 0;
-  function voltar() { if (document.visibilityState === 'visible' && chave() && Date.now() - ultima > 60000) { ultima = Date.now(); sincronizar(); } }
+  function voltar() { if (document.visibilityState === 'visible' && Date.now() - ultima > 60000) { ultima = Date.now(); sincronizar(); } }
   document.addEventListener('visibilitychange', voltar);
   window.addEventListener('online', function () { ultima = 0; voltar(); });
 
-  f.d.value = hoje(); mostrar(); status('desativado'); voltar();
+  f.d.value = hoje(); mostrar(); status('só consulta'); voltar();
 })();
