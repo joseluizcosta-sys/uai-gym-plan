@@ -53,7 +53,11 @@ def minutos(h):
 
 def notas(md):
     brutas = []
+    dados = {}  # o que o app conferiu na hora e 10 min depois
     for l in secao(md, 'Anotações').splitlines():
+        d = re.match(r'  - (Dados na hora|Depois): (.+)', l)
+        if d and brutas:
+            dados.setdefault(brutas[-1][0], []).append(d[2].strip())
         m = re.match(r'- \*\*(\d\d:\d\d)(.*?)\*\*: (.+)', l)
         if m:
             km = re.search(r'km ([\d,]+)', m[2])
@@ -82,7 +86,7 @@ def notas(md):
             if len(t.split()) < len(ant['texto'].split()) and len(ant['texto'].split()) > 9 or len(ant['texto'].split()) <= 2:
                 ant['texto'] = texto
             continue
-        out.append({'hora': hora, 'km': km, 'tema': tema, 'texto': texto})
+        out.append({'hora': hora, 'km': km, 'tema': tema, 'texto': texto, **({'dados': dados[hora]} if propria and hora in dados else {})})
     return out
 
 

@@ -4,7 +4,10 @@
 'use strict';
 const page = document.getElementById('p-painel');
 if (!page) return;
-const RACES = [{ d: '2027-01-07', n: 'Brazil 135 Solo', rest: 14 }, { d: '2027-06-13', n: 'Comrades Marathon', rest: 14 }];
+// O Painel mostra de INI em diante. O histórico anterior só serve de referência (fadiga, esforço, ritmo esperado).
+const INI = '2027-01-01';
+// km e h: estimativa da prova enquanto não há registro (BR135: 240 km no ritmo da meta, 217 km em 55 h)
+const RACES = [{ d: '2027-01-07', n: 'Brazil 135 Solo', rest: 14, km: 240, h: 61, start: 8 }, { d: '2027-06-13', n: 'Comrades Marathon', rest: 14 }];
 const SPORT = { run: ['Corrida', '🏃'], swim: ['Natação', '🏊'], walk: ['Caminhada', '🚶'], bike: ['Ciclismo', '🚴'], gym: ['Força', '💪'], race: ['Prova', '🏔️'], other: ['Outro', '⏱️'] };
 const MES = 'jan fev mar abr mai jun jul ago set out nov dez'.split(' ');
 const DAY = 864e5, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -75,7 +78,7 @@ function seg(opts, cur, cb, label) {
 }
 
 // ── dados ──
-let A = [], byDay = {}, HEALTH = [], READY = {}, PLAN = [], ZLOW = null, SNAP = '', SYNC = '', FORCA = [], now = new Date(), today = iso(now);
+let ALL = [], TODO = [], A = [], byDay = {}, HEALTH = [], READY = {}, PLAN = [], ZLOW = null, SNAP = '', SYNC = '', FORCA = [], now = new Date(), today = iso(now);
 
 function sportOf(a) {
   if (a.type === 'run' || a.type === 'trail') return 'run';
@@ -88,11 +91,12 @@ function merge(snap, met) {
     const l = (e.activities || []).filter(a => a.type !== 'rest');
     if (e.date >= cut && l.length) live[e.date] = l.map(a => ({ d: e.date, s: sportOf(a), n: a.name, km: a.distance_km, min: a.duration_min || 0, hr: a.hr_avg, up: a.elevation_gain_m, load: a.training_load, z: a.hr_zones ? [1, 2, 3, 4, 5].map(i => a.hr_zones[`z${i}_sec`] || 0) : null }));
   });
-  A = snap.activities.filter(a => !live[a.d]).concat(...Object.values(live)).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+  ALL = snap.activities.filter(a => !live[a.d]).concat(...Object.values(live)).sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
+  A = ALL.filter(a => a.d >= INI);
   byDay = {}; A.forEach(a => (byDay[a.d] = byDay[a.d] || []).push(a));
   HEALTH = met.entries.slice().sort((a, b) => a.date < b.date ? -1 : 1);
   READY = snap.readiness || {}; ZLOW = snap.zone_low; SNAP = snap.generated; SYNC = met.last_updated;
-  PLAN = snap.planned.slice();
+  PLAN = snap.planned.filter(p => p.d >= INI);
   const has = new Set(PLAN.map(p => p.d));
   document.querySelectorAll('#p-garmin .garmin-week').forEach(w => {
     const t = w.querySelector('.garmin-week-title'), y = t && +(t.textContent.match(/20\d\d/) || [])[0];
@@ -103,7 +107,7 @@ function merge(snap, met) {
       if (!q || !g || c.classList.contains('rest') || c.classList.contains('done')) return;
       const mo = MES.indexOf(q[2]), yr = mo === 11 && /jan/i.test(t.textContent) ? y - 1 : y, d = iso(new Date(yr, mo, +q[1], 12));
       const n = g.innerHTML.split(/<br\s*\/?>/i).map(x => { const e = document.createElement('i'); e.innerHTML = x; return e.textContent.trim(); }).filter(Boolean).join(' · ');
-      if (has.has(d) || /sem treino|descanso/i.test(n)) return;
+      if (d < INI || has.has(d) || /sem treino|descanso/i.test(n)) return;
       PLAN.push({ d, n, s: /brazil 135|em prova|largada/i.test(n) ? 'race' : /nata/i.test(n) ? 'swim' : /^caminhada/i.test(n) ? 'walk' : 'run', desc: '', steps: [] });
     });
   });
@@ -114,6 +118,25 @@ function merge(snap, met) {
     x.querySelectorAll('.pr').forEach(r => { p[r.children[0].textContent.trim()] = r.children[1].textContent.trim(); });
     FORCA.push({ day: i + 1, n, p, sets: parseInt(p['Séries']) || 0, m: (MM.find(k => k[0].test(n)) || [0, 'Outros'])[1] });
   }));
+}
+// planejado que ainda falta fazer, com tempo e carga estimados pela mediana das últimas 12 semanas da modalidade
+const med = l => l.length ? pct(l, .5) : null;
+const pendente = p => { const done = byDay[p.d] || []; return p.d >= today && !(p.s === 'swim' ? done.some(x => x.s === 'swim') : done.some(x => x.s !== 'swim')); };
+function planned() {
+  const from = iso(add(now, -84)), ref = {};
+  ['run', 'walk', 'swim', 'bike'].forEach(k => { const q = ALL.filter(a => a.s === k && a.d >= from && a.min); ref[k] = { p: med(q.filter(a => a.km > .2).map(a => a.min / a.km)) || { run: 6.5, walk: 11, swim: 25, bike: 2.5 }[k], l: med(q.filter(a => a.load != null).map(a => a.load / a.min)) || .8 }; });
+  const out = [];
+  PLAN.filter(pendente).forEach(p => {
+    if (p.s === 'race') return;
+    const f = ref[p.s] || { p: 0, l: .8 }, km = sum(p.steps, x => x.km) || +((p.n.match(/(\d+(?:,\d+)?)\s*km/i) || [])[1] || '0').replace(',', '.'), min = sum(p.steps, x => x.min) + km * f.p;
+    out.push({ d: p.d, s: p.s, n: p.n, km, min, load: min * f.l, p });
+  });
+  RACES.forEach(r => { // prova de vários dias: reparte pelas horas de cada dia
+    if (!r.km) return;
+    for (let i = 0, t = r.h, st = r.start; t > 0; i++, st = 0) { const q = Math.min(24 - st, t), d = iso(add(D(r.d), i)), p = PLAN.find(x => x.d === d && x.s === 'race'); t -= q;
+      if (pendente({ d, s: 'race' }) && !(byDay[r.d] || []).some(a => a.km > r.km / 2)) out.push({ d, s: 'race', n: r.n, km: r.km * q / r.h, min: q * 60, load: q * 60 * ref.run.l, p: p || { d, n: r.n, s: 'race', desc: '', steps: [] } }); }
+  });
+  return out.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
 }
 const loadOf = a => a.load != null ? a.load : a.min * .8;
 const pace = a => a.km && a.min ? (a.s === 'swim' ? a.min / (a.km * 10) : a.min / a.km) : null;
@@ -217,7 +240,7 @@ const USE = {
   swim: { cost: 1, omb: .95, tri: .7, peit: .6, trap: .6, ante: .5, bic: .4, abd: .4, obl: .35, lomb: .35, glut: .2, quad: .2, post: .15 },
   bike: { quad: 1, glut: .8, post: .5, pant: .5, lomb: .4, abd: .2 } };
 function fatigue() {
-  const from = iso(add(now, -100)), l = A.filter(a => a.d >= from), raw = (m, t) => sum(l, a => {
+  const from = iso(add(now, -100)), l = ALL.filter(a => a.d >= from), raw = (m, t) => sum(l, a => {
     const dt = (t - D(a.d)) / DAY; if (dt < -.5) return 0;
     const w = (USE[a.s] || {})[m] || 0, up = ['quad', 'glut', 'pant'].includes(m) && a.up && a.km ? Math.min(1.6, 1 + a.up / a.km / 60) : 1;
     return loadOf(a) * w * up * Math.exp(-Math.max(0, dt) / MUS[m][1]);
@@ -343,15 +366,16 @@ const sec = (id, t, sub, ...k) => h('section', { class: 'pn-sec', id: 'pn-' + id
 const card = (t, sub, ...k) => h('div', { class: 'pn-card' }, t && h('h3', {}, t), sub && h('div', { class: 'pn-mut' }, sub), ...k);
 
 function overview() {
-  const H = HEALTH.filter(e => e.date <= today), lastOf = k => H.filter(e => e[k] != null).pop(), bb = lastOf('body_battery_end');
+  const H = HEALTH.filter(e => e.date >= INI && e.date <= today), lastOf = k => H.filter(e => e[k] != null).pop(), bb = lastOf('body_battery_end');
   const race = RACES.find(r => r.d >= today), hr = now.getHours();
   const left = race && Math.round((D(race.d) - D(today)) / DAY);
-  const metric = (icon, name, big, unit, last, vals, c, note, f) => h('button', { class: 'pn-card', 'aria-label': `${name}: ver histórico`, onclick: () => modal(name, note, vals.length > 1 ? xy(vals, { time: true, line: 7, c, fy: f, area: true, xt: name, label: name + ' por dia' }) : h('p', {}, 'Sem histórico.')) },
+  const metric = (icon, name, big, unit, last, vals, c, note, f) => h('button', { class: 'pn-card', 'aria-label': `${name}: ver histórico`, onclick: () => modal(name, note, vals.length > 1 ? xy(vals, { time: true, line: 7, c, fy: f, area: true, xt: name, label: name + ' por dia' }) : h('p', {}, 'O gráfico mostra 2027 em diante e aparece a partir do segundo registro.')) },
     h('h3', {}, icon + ' ' + name), h('div', { class: 'pn-big' }, big, unit && h('small', {}, ' ' + unit)), h('div', { class: 'pn-spark' }, spark(vals.slice(-30).map(v => v.y), c)), h('div', { class: 'pn-mut' }, last ? 'Último registro · ' + dm(last) : 'Sem registro'));
   const hist = k => H.filter(e => e[k] != null).map(e => ({ x: D(e.date), y: e[k] }));
-  const sl = lastOf('sleep_hours'), hv = lastOf('hrv'), rh = lastOf('rhr'), rk = Object.keys(READY).filter(d => d <= today).sort(), rl = rk[rk.length - 1];
-  const loads = []; for (let i = 89; i >= 0; i--) { const d = iso(add(now, -i)); loads.push({ x: D(d), d, v: sum(byDay[d] || [], loadOf) }); }
-  const ref = pct(loads.filter(x => x.v).map(x => x.v), .95) || 1, eff = loads.map(x => ({ x: x.x, d: x.d, y: Math.min(100, x.v / ref * 100) })), el = eff.filter(x => x.y).pop();
+  const sl = lastOf('sleep_hours'), hv = lastOf('hrv'), rh = lastOf('rhr'), rk = Object.keys(READY).filter(d => d >= INI && d <= today).sort(), rl = rk[rk.length - 1];
+  const allDay = {}; ALL.forEach(a => { allDay[a.d] = (allDay[a.d] || 0) + loadOf(a); });
+  const loads = []; for (let i = 89; i >= 0; i--) { const d = iso(add(now, -i)); loads.push({ x: D(d), d, v: allDay[d] || 0 }); }
+  const ref = pct(loads.filter(x => x.v).map(x => x.v), .95) || 1, eff = loads.filter(x => x.d >= INI).map(x => ({ x: x.x, d: x.d, y: Math.min(100, x.v / ref * 100) })), el = eff.filter(x => x.y).pop();
   const fat = fatigue(), info = h('div', { class: 'pn-mut', 'aria-live': 'polite', style: 'min-height:38px;margin-top:8px' });
   let sel = null, btn = {};
   const pick = m => {
@@ -375,64 +399,69 @@ function overview() {
         metric('⚡', 'Esforço', el ? nf(el.y) + '%' : '–', '', el && el.d, eff, css('--run'), 'Carga do dia em relação aos seus dias mais pesados dos últimos 90 (100% = percentil 95)', v => nf(v) + '%'),
         metric('💓', 'HRV', hv ? String(hv.hrv) : '–', 'ms', hv && hv.date, hist('hrv'), css('--bike'), 'Variabilidade da FC durante a noite', v => nf(v) + ' ms'),
         metric('❤️', 'FC de repouso', rh ? String(rh.rhr) : '–', 'bpm', rh && rh.date, hist('rhr'), '#e05c5c', 'Batimentos em repouso por dia', v => nf(v) + ' bpm')),
-      card('Fadiga muscular agora', 'Estimativa pela carga, modalidade, subida e tempo desde cada treino do Garmin. Não é medição, e força fora do Garmin não entra na conta.',
+      card('Fadiga muscular agora', 'Estimativa pela carga, modalidade, subida e tempo desde cada treino do Garmin, comparada aos seus últimos 90 dias. Não é medição, e força fora do Garmin não entra na conta.',
         h('div', { class: 'pn-fat' }, h('div', { class: 'pn-body' }, b3.el, rng, h('div', { class: 'pn-leg', style: 'justify-content:center' }, [[.1, 'Descansado'], [.5, 'Recuperando'], [1, 'Fatigado']].map(x => h('span', {}, dot(fcol(x[0])), x[1])))), h('div', {}, list, info)))));
 }
 
 const F = { per: 12, sp: 'all', met: 'min' };
 const METS = { min: ['Tempo', a => a.min, v => hm(v)], km: ['Distância', a => a.km, v => nf(v, 1) + ' km'], load: ['Carga', loadOf, v => nf(v)] };
-const ORDER = ['run', 'swim', 'walk', 'bike', 'gym', 'other'];
-function periodStart() { return F.per === 12 ? iso(add(monday(now), -77)) : now.getFullYear() + '-01-01'; }
+const ORDER = ['run', 'swim', 'walk', 'bike', 'gym', 'other', 'race'];
+function periodStart() { const a = iso(add(monday(now), -77)); return F.per === 12 && a > INI ? a : INI; }
+const deDia = k => dm(k < INI ? INI : k);
+const HATCH = c => ({ fill: c, 'fill-opacity': .22, stroke: c, 'stroke-width': 1.2, 'stroke-dasharray': '3 2' });
 function volume() {
-  const box = h('div'), used = ORDER.filter(k => A.some(a => a.s === k));
+  const box = h('div'), used = ORDER.filter(k => A.some(a => a.s === k) || TODO.some(a => a.s === k));
   const draw = () => {
-    const from = periodStart(), l = A.filter(a => a.d >= from && a.d <= today && (F.sp === 'all' || a.s === F.sp)), [mn, mf, mt] = METS[F.met], sp = used.filter(k => l.some(a => a.s === k));
-    const weeks = []; for (let w = monday(D(from)); w <= now; w = add(w, 7)) { const a = iso(w), b = iso(add(w, 6)), q = l.filter(x => x.d >= a && x.d <= b); weeks.push({ a, b, v: sp.map(k => sum(q.filter(x => x.s === k), mf)), n: q.length }); }
-    const tot = sum(l, mf), z = [0, 1, 2, 3, 4].map(i => sum(l, a => a.z && a.z[i])), noz = l.filter(a => !a.z).length;
+    const from = periodStart(), l = A.filter(a => a.d >= from && a.d <= today && (F.sp === 'all' || a.s === F.sp)), fu = TODO.filter(a => F.sp === 'all' || a.s === F.sp), [mn, mf, mt] = METS[F.met], sp = used.filter(k => l.some(a => a.s === k) || fu.some(a => a.s === k));
+    const fim = fu.length ? D(fu[fu.length - 1].d) : now, weeks = []; for (let w = monday(D(from)); w <= (fim > now ? fim : now); w = add(w, 7)) { const a = iso(w), b = iso(add(w, 6)), em = x => x.d >= a && x.d <= b, q = l.filter(em), g = fu.filter(em); weeks.push({ a, b, v: sp.map(k => sum(q.filter(x => x.s === k), mf)), f: sp.map(k => sum(g.filter(x => x.s === k), mf)), n: q.length, m: g.length }); }
+    const tot = sum(l, mf), totF = sum(fu, mf), mais = totF ? h('small', {}, `  feito · + ${mt(totF)} planejado`) : null, z = [0, 1, 2, 3, 4].map(i => sum(l, a => a.z && a.z[i])), noz = l.filter(a => !a.z).length;
     const bars = chart(230, (w, H) => {
-      const L = 40, B = 24, T = 8, mx = Math.max(...weeks.map(x => sum(x.v, y => y)), 1), u = F.met === 'min' ? 60 : 1, bw = (w - L) / weeks.length, svg = s('svg', { viewBox: `0 0 ${w} ${H}`, height: H, role: 'group', 'aria-label': 'Volume semanal por modalidade' }), Y = v => T + (1 - v / mx) * (H - T - B);
-      ticks(0, mx / u, 4).forEach(t => svg.append(s('line', { x1: L, x2: w, y1: Y(t * u), y2: Y(t * u), stroke: 'var(--border)' }), s('text', { x: L - 6, y: Y(t * u) + 4, 'text-anchor': 'end' }, nf(t) + (u > 1 ? 'h' : ''))));
+      const L = 40, B = 24, T = 8, wt = weeks.map(x => sum(x.v, y => y) + sum(x.f, y => y)), ord = wt.slice().sort((a, b) => b - a), corta = ord[1] > 0 && ord[0] > 3 * ord[1], mx = Math.max(corta ? ord[1] * 1.5 : ord[0], 1), u = F.met === 'min' ? 60 : 1, bw = (w - L) / weeks.length, svg = s('svg', { viewBox: `0 0 ${w} ${H}`, height: H, role: 'group', 'aria-label': 'Volume semanal por modalidade' }), Y = v => T + (1 - Math.min(v, mx) / mx) * (H - T - B);
+      ticks(0, mx / u, 4).forEach(t => svg.append(s('line', { x1: L, x2: w, y1: Y(t * u), y2: Y(t * u), stroke: 'var(--border)' }), s('text', { x: L - 6, y: Y(t * u) + 4, 'text-anchor': 'end' }, nf(t, t % 1 ? 1 : 0) + (u > 1 ? 'h' : ''))));
       const ev = Math.ceil(weeks.length / Math.max(2, Math.floor((w - L) / 58)));
       weeks.forEach((k, i) => {
-        let y = 0; const x = L + i * bw, W = Math.min(28, bw - 2), g = s('g', { ...hov(`${dm(k.a)} – ${dm(k.b)}`, k.v.map((v, j) => [mt(v), SPORT[sp[j]][0], color(sp[j])]).filter((_, j) => k.v[j]).concat([[mt(sum(k.v, v => v)), `total · ${k.n} ativ.`]])) }, s('rect', { x, y: T, width: bw, height: H - T - B, fill: 'transparent' }));
+        let y = 0; const x = L + i * bw, W = Math.min(28, bw - 2), g = s('g', { ...hov(`${deDia(k.a)} – ${dm(k.b)}`, k.v.map((v, j) => [mt(v), SPORT[sp[j]][0], color(sp[j])]).filter((_, j) => k.v[j]).concat(k.f.map((v, j) => [mt(v), SPORT[sp[j]][0] + ' planejada', color(sp[j])]).filter((_, j) => k.f[j]), [[mt(sum(k.v, v => v)), `feito · ${k.n} ativ.`]], k.m ? [[mt(sum(k.f, v => v)), 'planejado · estimativa']] : [])) }, s('rect', { x, y: T, width: bw, height: H - T - B, fill: 'transparent' }));
         k.v.forEach((v, j) => { if (!v) return; const a = Y(y + v), b = Y(y), gap = y ? 2 : 0; g.append(s('rect', { x: x + (bw - W) / 2, y: a, width: W, height: Math.max(1, b - a - gap), rx: Math.min(3, W / 3), fill: color(sp[j]) })); y += v; });
-        svg.append(g); if (i % ev === 0) svg.append(s('text', { x: x + bw / 2, y: H - 6, 'text-anchor': i ? 'middle' : 'start' }, dm(k.a)));
+        k.f.forEach((v, j) => { if (!v) return; const a = Y(y + v), b = Y(y); g.append(s('rect', { x: x + (bw - W) / 2 + .6, y: a + .6, width: W - 1.2, height: Math.max(1, b - a - 2.6), rx: Math.min(3, W / 3), ...HATCH(color(sp[j])) })); y += v; });
+        if (wt[i] > mx) g.append(s('path', { d: `M${x + (bw - W) / 2 - 3} ${T + 26}l${W + 6} -8`, stroke: 'var(--card)', 'stroke-width': 4 }), s('text', { x: x + bw / 2 + W / 2 + 5, y: T + 12, style: 'fill:var(--text);font-weight:800' }, '↑ ' + mt(wt[i])));
+        svg.append(g); if (i % ev === 0) svg.append(s('text', { x: x + bw / 2, y: H - 6, 'text-anchor': i ? 'middle' : 'start' }, deDia(k.a)));
       });
       return svg;
     });
-    const leg = h('div', { class: 'pn-leg' }, sp.map(k => h('span', {}, dot(color(k)), SPORT[k][0]))), days = new Set(l.map(a => a.d)).size;
+    const leg = h('div', { class: 'pn-leg' }, sp.map(k => h('span', {}, dot(color(k)), SPORT[k][0])), totF ? h('span', {}, 'Tracejado: planejado, com tempo e carga estimados pelo seu ritmo recente') : null), days = new Set(l.map(a => a.d)).size;
     box.replaceChildren(
-      h('div', { class: 'pn-big', style: 'margin-bottom:12px' }, hm(sum(l, a => a.min)) + ' de treino', h('small', {}, `  ${l.length} atividades · ${days} dias ativos · ${dm(from)} a ${dm(today)}`)),
+      h('div', { class: 'pn-big', style: 'margin-bottom:12px' }, hm(sum(l, a => a.min)) + ' de treino', h('small', {}, `  ${l.length} ${l.length === 1 ? 'atividade' : 'atividades'} de ${dm(from)} a ${dm(today)}` + (fu.length ? ` · + ${hm(sum(fu, a => a.min))} planejadas até ${dm(fu[fu.length - 1].d)}` : ''))),
       h('div', { class: 'pn-grid pn-g-vol' },
-        card('Volume semanal', mn + ' por semana', h('div', { class: 'pn-big' }, mt(tot)), bars, leg, h('details', {}, h('summary', {}, 'Ver tabela'), h('table', { class: 'pn-tab' }, h('tr', {}, h('th', {}, 'Semana'), sp.map(k => h('th', {}, SPORT[k][0])), h('th', {}, 'Total')), weeks.slice().reverse().map(k => h('tr', {}, h('td', {}, `${dm(k.a)} – ${dm(k.b)}`), k.v.map(v => h('td', {}, v ? mt(v) : '–')), h('td', {}, mt(sum(k.v, v => v)))))))),
-        card('Duração média', 'por sessão', h('div', { class: 'pn-big' }, l.length ? hm(sum(l, a => a.min) / l.length) : '–'), sp.map(k => { const q = l.filter(a => a.s === k); return h('div', { class: 'pn-kv' }, h('span', {}, dot(color(k)), SPORT[k][0]), h('b', {}, hm(sum(q, a => a.min) / q.length))); })),
-        card('Distribuição', mn + ' por modalidade', donut(sp.map(k => { const v = sum(l.filter(a => a.s === k), mf); return { n: SPORT[k][0], v, c: color(k), txt: mt(v) }; }).filter(p => p.v), mt(tot), 'total'), sp.map(k => h('div', { class: 'pn-kv' }, h('span', {}, dot(color(k)), SPORT[k][0]), h('b', {}, mt(sum(l.filter(a => a.s === k), mf))))))),
+        card('Volume semanal', mn + ' por semana', h('div', { class: 'pn-big' }, mt(tot), mais), bars, leg, h('details', {}, h('summary', {}, 'Ver tabela'), h('table', { class: 'pn-tab' }, h('tr', {}, h('th', {}, 'Semana'), sp.map(k => h('th', {}, SPORT[k][0])), h('th', {}, 'Total')), weeks.map(k => h('tr', {}, h('td', {}, `${deDia(k.a)} – ${dm(k.b)}`), k.v.map((v, j) => h('td', {}, [v && mt(v), k.f[j] && `(${mt(k.f[j])})`].filter(Boolean).join(' ') || '–')), h('td', {}, [sum(k.v, v => v) && mt(sum(k.v, v => v)), k.m && `(${mt(sum(k.f, v => v))})`].filter(Boolean).join(' ') || '–'))), h('tr', {}, h('td', { colspan: sp.length + 2, style: 'text-align:left' }, 'Entre parênteses: planejado.'))))),
+        card('Duração média', 'por sessão, sem a prova', (q => h('div', { class: 'pn-big' }, q.length ? hm(sum(q, a => a.min) / q.length) : '–'))(l.concat(fu).filter(a => a.s !== 'race')), h('div', { class: 'pn-mut' }, fu.length ? 'feito e planejado' : 'feito'), sp.filter(k => k !== 'race').map(k => { const q = l.concat(fu).filter(a => a.s === k); return h('div', { class: 'pn-kv' }, h('span', {}, dot(color(k)), SPORT[k][0]), h('b', {}, hm(sum(q, a => a.min) / q.length))); })),
+        card('Distribuição', mn + ' por modalidade' + (fu.length ? ', feito e planejado' : '') + (sp.length > 1 && sp.includes('race') ? ', sem a prova' : ''), donut(sp.filter(k => k !== 'race' || sp.length === 1).map(k => { const v = sum(l.concat(fu).filter(a => a.s === k), mf); return { n: SPORT[k][0], v, c: color(k), txt: mt(v) }; }).filter(p => p.v), mt(tot + totF - (sp.length > 1 ? sum(fu.filter(a => a.s === 'race'), mf) : 0)), 'total'), sp.map(k => h('div', { class: 'pn-kv' }, h('span', {}, dot(color(k)), SPORT[k][0]), h('b', {}, mt(sum(l.concat(fu).filter(a => a.s === k), mf))))))),
       h('div', { class: 'pn-grid pn-g-32', id: 'pn-zonas', style: 'margin-top:14px;scroll-margin-top:64px' },
-        card('Distribuição por zonas', 'Tempo por faixa de frequência cardíaca' + (noz ? ` · ${noz} atividades sem FC ficaram de fora` : ''), zoneRows(z)),
-        card('Últimas atividades', 'Toque para ver o detalhe', l.slice(-6).reverse().map(a => h('button', { class: 'pn-row', onclick: () => openAct(a) }, dot(color(a.s)), h('div', {}, h('strong', {}, a.n), h('span', { class: 'pn-mut' }, `${SPORT[a.s][0]} · ${dm(a.d)} · ${hm(a.min)}${a.km ? ' · ' + nf(a.km, 1) + ' km' : ''}`)), '›')))));
+        card('Distribuição por zonas', 'Só treinos feitos · tempo por faixa de frequência cardíaca' + (noz ? ` · ${noz} sem FC de fora` : ''), zoneRows(z)),
+        card('Próximos e últimos treinos', 'Toque para ver o detalhe', fu.length ? h('h4', { class: 'pn-mut', style: 'margin:8px 0 2px;font-weight:700' }, 'Planejados') : null, fu.slice(0, 4).map(a => h('button', { class: 'pn-row', onclick: () => openPlan(a.p) }, dot(color(a.s)), h('div', {}, h('strong', {}, a.n), h('span', { class: 'pn-mut' }, `${SPORT[a.s][0]} · ${dm(a.d)}${a.km ? ' · ' + nf(a.km, a.km % 1 ? 1 : 0) + ' km' : ''} · ~${hm(a.min)}`)), '›')), h('h4', { class: 'pn-mut', style: 'margin:12px 0 2px;font-weight:700' }, 'Feitos'), l.slice(-4).reverse().map(a => h('button', { class: 'pn-row', onclick: () => openAct(a) }, dot(color(a.s)), h('div', {}, h('strong', {}, a.n), h('span', { class: 'pn-mut' }, `${SPORT[a.s][0]} · ${dm(a.d)} · ${hm(a.min)}${a.km ? ' · ' + nf(a.km, 1) + ' km' : ''}`)), '›')))));
   };
   draw();
-  return sec('volume', 'Volume e intensidade', 'Os filtros valem para todos os quadros desta seção.',
-    h('div', { class: 'pn-filters' }, seg([[12, '12 semanas'], ['y', 'Este ano']], F.per, v => { F.per = v; draw(); }, 'Período'), seg([['all', 'Todas'], ...used.map(k => [k, SPORT[k][0]])], F.sp, v => { F.sp = v; draw(); }, 'Modalidade'), seg(Object.keys(METS).map(k => [k, METS[k][0]]), F.met, v => { F.met = v; draw(); }, 'Medida')), box);
+  return sec('volume', 'Volume e intensidade', '2027 em diante. Os filtros valem para todos os quadros desta seção.',
+    h('div', { class: 'pn-filters' }, iso(add(monday(now), -77)) > INI && seg([[12, '12 semanas'], ['y', 'Este ano']], F.per, v => { F.per = v; draw(); }, 'Período'), seg([['all', 'Todas'], ...used.map(k => [k, SPORT[k][0]])], F.sp, v => { F.sp = v; draw(); }, 'Modalidade'), seg(Object.keys(METS).map(k => [k, METS[k][0]]), F.met, v => { F.met = v; draw(); }, 'Medida')), box);
 }
 
 function consistency() {
   let yr = now.getFullYear(), mode = 'd', met = 'min';
-  const min = +A[0].d.slice(0, 4), box = h('div'), ttl = h('strong', {}), RAMP = ['#242a38', '#5a3f17', '#8c5e17', '#c98318', '#ffc562'];
+  const min = +INI.slice(0, 4), box = h('div'), ttl = h('strong', {}), RAMP = ['#242a38', '#5a3f17', '#8c5e17', '#c98318', '#ffc562'];
   const draw = () => {
-    const y0 = new Date(yr, 0, 1, 12), y1 = new Date(yr, 11, 31, 12), l = A.filter(a => +a.d.slice(0, 4) === yr), f = METS[met], val = {};
+    const y0 = new Date(yr, 0, 1, 12), y1 = new Date(yr, 11, 31, 12), l = A.filter(a => +a.d.slice(0, 4) === yr), f = METS[met], val = {}, fut = {}, pd = {};
     l.forEach(a => { val[a.d] = (val[a.d] || 0) + (f[1](a) || 0); });
+    const pl = TODO.filter(a => +a.d.slice(0, 4) === yr); pl.forEach(a => { fut[a.d] = (fut[a.d] || 0) + (f[1](a) || 0); (pd[a.d] = pd[a.d] || []).push(a); });
     const first = monday(y0), nw = Math.floor((monday(y1) - first) / DAY / 7 + .5) + 1, cells = [];
-    if (mode === 'd') for (let d = y0; d <= y1; d = add(d, 1)) { const k = iso(d); cells.push({ c: Math.floor((monday(d) - first) / DAY / 7 + .5), r: (d.getDay() + 6) % 7, v: val[k] || 0, t: d.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }), k, fut: k > today }); }
-    else for (let c = 0; c < nw; c++) { const a = iso(add(first, c * 7)), b = iso(add(first, c * 7 + 6)); cells.push({ c, r: 0, v: sum(Object.keys(val).filter(k => k >= a && k <= b), k => val[k]), t: `${dm(a)} – ${dm(b)}`, fut: a > today }); }
-    const on = cells.filter(c => c.v).map(c => c.v), q = [.25, .5, .75].map(p => pct(on, p)), lev = v => !v ? 0 : 1 + q.filter(t => v > t).length, S = 15, L = 30, RH = mode === 'd' ? S : 60, rows = mode === 'd' ? 7 : 1;
+    if (mode === 'd') for (let d = y0; d <= y1; d = add(d, 1)) { const k = iso(d); cells.push({ c: Math.floor((monday(d) - first) / DAY / 7 + .5), r: (d.getDay() + 6) % 7, v: val[k] || 0, p: fut[k] || 0, t: d.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }), k, fut: k > today }); }
+    else for (let c = 0; c < nw; c++) { const a = iso(add(first, c * 7)), b = iso(add(first, c * 7 + 6)); cells.push({ c, r: 0, v: sum(Object.keys(val).filter(k => k >= a && k <= b), k => val[k]), p: sum(Object.keys(fut).filter(k => k >= a && k <= b), k => fut[k]), t: `${deDia(a)} – ${dm(b)}`, fut: a > today }); }
+    const on = cells.filter(c => c.v + c.p).map(c => c.v + c.p), q = [.25, .5, .75].map(p => pct(on, p)), lev = v => !v ? 0 : 1 + q.filter(t => v > t).length, S = 15, L = 30, RH = mode === 'd' ? S : 60, rows = mode === 'd' ? 7 : 1;
     const svg = s('svg', { viewBox: `0 0 ${L + nw * S} ${rows * RH + 20}`, style: 'min-width:720px', role: 'group', 'aria-label': 'Constância de treinos em ' + yr });
     if (mode === 'd') ['Seg', 'Qua', 'Sex'].forEach((t, i) => svg.append(s('text', { x: 0, y: i * 2 * S + 11 }, t)));
     for (let m = 0; m < 12; m++) svg.append(s('text', { x: L + Math.floor((monday(new Date(yr, m, 1, 12)) - first) / DAY / 7 + .5) * S, y: rows * RH + 14 }, MES[m]));
-    cells.forEach(c => { const a = c.k && byDay[c.k]; svg.append(s('rect', { x: L + c.c * S, y: c.r * RH, width: S - 2, height: RH - 2, rx: 3, fill: RAMP[lev(c.v)], opacity: c.fut ? .35 : 1, style: a ? 'cursor:pointer' : null, onclick: a && (() => a.length === 1 ? openAct(a[0]) : openDay(c.k)), ...hov(c.t, a ? a.map(x => [f[2](f[1](x) || 0), x.n, color(x.s)]) : [[c.v ? f[2](c.v) : c.fut ? 'Ainda não chegou' : 'Sem treino', '']]), tabindex: a ? 0 : null })); });
+    cells.forEach(c => { const a = c.k && byDay[c.k], g = c.k && pd[c.k], rows = (a || []).map(x => [f[2](f[1](x) || 0), x.n, color(x.s)]).concat((g || []).map(x => ['~' + f[2](f[1](x) || 0), x.n + ' · planejado', color(x.s)])); svg.append(s('rect', { x: L + c.c * S + .5, y: c.r * RH + .5, width: S - 3, height: RH - 3, rx: 3, fill: RAMP[lev(c.v + c.p)], 'fill-opacity': c.p ? .45 : c.fut ? .35 : 1, stroke: c.p ? '#ffc562' : null, 'stroke-width': c.p ? 1 : null, 'stroke-dasharray': c.p ? '2 1.5' : null, style: a || g ? 'cursor:pointer' : null, onclick: a ? () => a.length === 1 ? openAct(a[0]) : openDay(c.k) : g ? () => openPlan(g[0].p) : null, ...hov(c.t, rows.length ? rows : c.v || c.p ? [c.v && [f[2](c.v), 'feito'], c.p && ['~' + f[2](c.p), 'planejado']].filter(Boolean) : [[c.fut ? 'Sem treino planejado' : 'Sem treino', '']]), tabindex: a || g ? 0 : null })); });
     ttl.textContent = String(yr);
     const days = Object.keys(val).length;
-    box.replaceChildren(h('div', { class: 'pn-mut', style: 'margin-bottom:10px' }, `${days} dias ativos · ${l.length} treinos em ${yr}`), h('div', { class: 'pn-heat' }, svg), h('div', { class: 'pn-leg' }, 'Menos', h('span', {}, RAMP.map(c => dot(c))), 'Mais'));
+    box.replaceChildren(h('div', { class: 'pn-mut', style: 'margin-bottom:10px' }, `${yr}: ${l.length} ${l.length === 1 ? 'treino feito' : 'treinos feitos'} em ${days} ${days === 1 ? 'dia' : 'dias'}` + (pl.length ? ` · ${Object.keys(pd).length} dias com treino planejado até ${dm(pl[pl.length - 1].d)}` : '')), h('div', { class: 'pn-heat' }, svg), h('div', { class: 'pn-leg' }, 'Menos', h('span', {}, RAMP.map(c => dot(c))), 'Mais', h('span', {}, h('i', { style: 'background:rgba(255,197,98,.2);outline:1px dashed #ffc562;outline-offset:-1px' }), 'Planejado')));
     const hb = box.querySelector('.pn-heat'); requestAnimationFrame(() => { if (yr === now.getFullYear()) hb.scrollLeft = (now - y0) / (y1 - y0) * hb.scrollWidth - hb.clientWidth * .8; });
   };
   const nav = d => { yr = Math.max(min, Math.min(now.getFullYear(), yr + d)); draw(); };
@@ -442,7 +471,7 @@ function consistency() {
 const openDay = k => modal(D(k).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }), byDay[k].length + ' atividades', byDay[k].map(a => h('button', { class: 'pn-row', onclick: () => openAct(a) }, dot(color(a.s)), h('div', {}, h('strong', {}, a.n), h('span', { class: 'pn-mut' }, `${hm(a.min)}${a.km ? ' · ' + nf(a.km, 1) + ' km' : ''}`)), '›')));
 
 function performance_() {
-  const from = iso(add(now, -84)), out = [];
+  const from = iso(add(now, -84)) > INI ? iso(add(now, -84)) : INI, out = [];
   if (FORCA.length) {
     const g = {}; FORCA.forEach(x => { (g[x.m] = g[x.m] || []).push(x); });
     const l = Object.keys(g).map(m => ({ m, v: sum(g[m], x => x.sets), x: g[m] })).sort((a, b) => b.v - a.v), T = sum(l, x => x.v), R = ['#f0a63a', '#cf8c2c', '#ab7324', '#875b1d', '#664618', '#4b3514', '#3a2b14'];
@@ -452,13 +481,14 @@ function performance_() {
         h('div', {}, l.map((x, i) => h('button', { class: 'pn-row', onclick: () => op(x) }, dot(R[Math.min(i, 6)]), h('div', {}, x.m), h('b', {}, x.v + ' séries'), h('span', { class: 'pn-mut' }, nf(x.v / T * 100) + '%'), '›'))))));
   }
   ['run', 'swim', 'walk', 'bike'].forEach(k => {
-    const l = A.filter(a => a.s === k && a.d >= from && a.d <= today && a.km >= (k === 'swim' ? .2 : 1) && pace(a)); if (l.length < 3) return;
+    const l = A.filter(a => a.s === k && a.d >= from && a.d <= today && a.km >= (k === 'swim' ? .2 : 1) && pace(a)), prox = TODO.filter(a => a.s === k);
+    if (l.length < 3) { if (l.length + prox.length) out.push(h('h3', { style: 'margin:22px 0 10px' }, `${SPORT[k][1]} ${SPORT[k][0]}`), card(null, null, h('p', { class: 'pn-mut' }, `${l.length} de 3 treinos em 2027 para mostrar ritmo e eficiência.`), l.map(a => h('button', { class: 'pn-row', onclick: () => openAct(a) }, dot(color(k)), h('div', {}, h('strong', {}, `${dm(a.d)} · ${nf(a.km, 1)} km`), h('span', { class: 'pn-mut' }, 'feito · ' + [paceTxt(a), a.hr && a.hr + ' bpm'].filter(Boolean).join(' · '))), '›')), prox.slice(0, 3).map(a => h('button', { class: 'pn-row', onclick: () => openPlan(a.p) }, dot(color(k)), h('div', {}, h('strong', {}, `${dm(a.d)} · ${a.n}`), h('span', { class: 'pn-mut' }, 'planejado')), '›')))); return; }
     const u = k === 'swim' ? '/100m' : '/km', fy = (v, ax) => ms(v) + (ax ? '' : ' ' + u), hr = l.filter(a => a.hr), t0 = +D(l[0].d), t1 = +D(l[l.length - 1].d);
     out.push(h('h3', { style: 'margin:22px 0 10px' }, `${SPORT[k][1]} ${SPORT[k][0]} `, h('span', { class: 'pn-mut' }, `${l.length} atividades${k === 'swim' ? '' : ' de 1 km ou mais'}`)), h('div', { class: 'pn-grid pn-g-2' },
       card('Tendência de ritmo', `min${u}, mais rápido em cima. A linha é a média de até 5 treinos.`, xy(l.map(a => ({ x: D(a.d), y: pace(a), a, t: `${a.n} · ${dm(a.d)}` })), { time: true, inv: true, line: 5, c: color(k), fy, xt: 'ritmo', onpick: p => openAct(p.a), label: 'Ritmo por treino' })),
       hr.length > 2 && card('Eficiência aeróbica', 'Ritmo × FC média (bpm). Mais alto e à esquerda é melhor; pontos fortes são os recentes.', xy(hr.map(a => ({ x: a.hr, y: pace(a), a, t: `${a.n} · ${dm(a.d)}`, o: .3 + .7 * (+D(a.d) - t0) / ((t1 - t0) || 1) })), { inv: true, c: color(k), fy, fx: v => nf(v) + ' bpm', xt: 'ritmo', onpick: p => openAct(p.a), label: 'Ritmo por frequência cardíaca' }))));
   });
-  return sec('desempenho', 'Desempenho por modalidade', 'Últimas 12 semanas. Toque em um ponto para abrir o treino.', out);
+  return sec('desempenho', 'Desempenho por modalidade', '2027 em diante, até 12 semanas. Toque em um ponto para abrir o treino.', out);
 }
 
 function calendar() {
@@ -479,19 +509,19 @@ function calendar() {
     }
     grid.replaceChildren(c);
   };
-  const go = n => { cur = mode === 'm' ? new Date(cur.getFullYear(), cur.getMonth() + n, 1, 12) : add(cur, 7 * n); draw(); };
+  const go = n => { const q = cur; cur = mode === 'm' ? new Date(cur.getFullYear(), cur.getMonth() + n, 1, 12) : add(cur, 7 * n); if (iso(mode === 'm' ? new Date(cur.getFullYear(), cur.getMonth() + 1, 0, 12) : add(monday(cur), 6)) < INI) cur = q; draw(); };
   draw();
   return sec('treinos', 'Treinos', 'Preenchido: concluído no Garmin. Tracejado: planejado pelo coach ou ficha da aba Força.', h('div', { class: 'pn-card' }, h('div', { class: 'pn-calnav' }, ttl, seg([['w', 'Semana'], ['m', 'Mês']], mode, v => { mode = v; draw(); }, 'Visualização'), h('button', { class: 'w', onclick: () => { cur = new Date(now); draw(); } }, 'Hoje'), h('button', { 'aria-label': 'Anterior', onclick: () => go(-1) }, '‹'), h('button', { 'aria-label': 'Próximo', onclick: () => go(1) }, '›')), grid,
     h('div', { class: 'pn-leg' }, ['run', 'swim', 'walk', 'bike', 'gym', 'race'].map(k => h('span', {}, dot(color(k)), SPORT[k][0])))));
 }
 
 function sources() {
-  const from = iso(add(now, -29)), H = HEALTH.filter(e => e.date >= from && e.date <= today), cov = [['Sono', 'sleep_hours'], ['HRV', 'hrv'], ['FC de repouso', 'rhr'], ['Body Battery', 'body_battery_end']].map(x => [x[0], H.filter(e => e[x[1]] != null).length]);
+  const d30 = iso(add(now, -29)), from = d30 > INI ? d30 : INI, nd = Math.round((D(today) - D(from)) / DAY) + 1, H = HEALTH.filter(e => e.date >= from && e.date <= today), cov = [['Sono', 'sleep_hours'], ['HRV', 'hrv'], ['FC de repouso', 'rhr'], ['Body Battery', 'body_battery_end']].map(x => [x[0], H.filter(e => e[x[1]] != null).length]);
   cov.push(['Prontidão', Object.keys(READY).filter(d => d >= from && d <= today).length]);
   const fut = PLAN.filter(p => p.d >= today);
   return sec('fontes', 'Fontes de dados', null, h('div', { class: 'pn-grid pn-g-2' },
-    card('⌚ Garmin Connect', 'Dias com registro nos últimos 30', cov.map(c => h('div', { class: 'pn-zone' }, h('div', {}, c[0]), h('div', { class: 'pn-track' }, h('i', { style: `width:${c[1] / 30 * 100}%;background:var(--accent)` })), h('b', {}, c[1] + ' de 30')))),
-    card('🔄 Atualização', null, [['Atividades e saúde (sync diário)', dm(SYNC)], ['Histórico, prontidão e etapas dos treinos', dm(SNAP)], ['Atividades no histórico', String(A.length)], ['Treinos planejados à frente', fut.length ? `${fut.length}, até ${dm(fut.map(p => p.d).sort().pop())}` : 'nenhum'], ['Exercícios na ficha de força', String(FORCA.length)]].map(r => h('div', { class: 'pn-kv' }, h('span', {}, r[0]), h('b', {}, r[1]))))));
+    card('⌚ Garmin Connect', `Dias com registro desde ${dm(from)}`, cov.map(c => h('div', { class: 'pn-zone' }, h('div', {}, c[0]), h('div', { class: 'pn-track' }, h('i', { style: `width:${c[1] / nd * 100}%;background:var(--accent)` })), h('b', {}, `${c[1]} de ${nd}`)))),
+    card('🔄 Atualização', null, [['Atividades e saúde (sync diário)', dm(SYNC)], ['Histórico, prontidão e etapas dos treinos', dm(SNAP)], ['Atividades em 2027', String(A.length)], ['Treinos planejados à frente', fut.length ? `${fut.length}, até ${dm(fut.map(p => p.d).sort().pop())}` : 'nenhum'], ['Exercícios na ficha de força', String(FORCA.length)]].map(r => h('div', { class: 'pn-kv' }, h('span', {}, r[0]), h('b', {}, r[1]))))));
 }
 
 let started = false;
@@ -500,7 +530,7 @@ async function start() {
   const root = document.getElementById('painel-root'), get = u => fetch(u + '?t=' + Date.now(), { cache: 'no-store' }).then(r => { if (!r.ok) throw Error(u + ' ' + r.status); return r.json(); });
   try {
     const [a, m] = await Promise.all([get('athlete_data.json'), get('garmin_metrics.json')]);
-    now = new Date(); today = iso(now); merge(a, m);
+    now = new Date(); today = iso(now); merge(a, m); TODO = planned();
     const S = [['geral', 'Visão geral', overview], ['volume', 'Volume', volume], ['constancia', 'Constância', consistency], ['desempenho', 'Desempenho', performance_], ['treinos', 'Treinos', calendar], ['fontes', 'Fontes', sources]];
     root.replaceChildren(h('div', { class: 'pn-sub' }, S.map(x => h('button', { onclick: () => document.getElementById('pn-' + x[0]).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }) }, x[1]))));
     S.forEach(x => { try { root.append(x[2]()); } catch (e) { console.error(x[0], e); root.append(sec(x[0], x[1], 'Não foi possível montar esta seção: ' + e.message)); } });

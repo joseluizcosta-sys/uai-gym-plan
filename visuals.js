@@ -29,7 +29,12 @@
     json('garmin_metrics.json').then(function (m) {
       var dias = {};
       m.entries.forEach(function (e) {
-        dias[e.date] = e.activities.filter(aPe).reduce(function (t, a) { return t + (a.distance_km || 0); }, 0);
+        dias[e.date] = dias[e.date] || 0;
+        e.activities.filter(aPe).forEach(function (a) {
+          /* atividade que passa da meia-noite (BR135): o sync reparte os km por dia */
+          var p = a.km_by_day || {}; if (!a.km_by_day) p[e.date] = a.distance_km || 0;
+          for (var k in p) dias[k] = (dias[k] || 0) + p[k];
+        });
       });
       /* o sync guarda só 60 dias: depois disso, completa com o histórico do ano */
       if (VR.ini in dias) return [dias, m.last_updated];
@@ -54,20 +59,35 @@
     function at(m, rr) { var a = Math.PI * (1 - m / VR.mi); return [230 + rr * Math.cos(a), 218 - rr * Math.sin(a)]; }
     function tick(m, a, b, cor, w) { var p = at(m, a), q = at(m, b); return '<line x1="' + p[0] + '" y1="' + p[1] + '" x2="' + q[0] + '" y2="' + q[1] + '" stroke="' + cor + '" stroke-width="' + w + '"/>'; }
     var arc = 'd="M70 218A160 160 0 0 1 390 218" fill="none" stroke-width="28" pathLength="267"', v = Math.min(mi, VR.mi);
-    var svg = '<svg class="vz-gauge" viewBox="0 0 460 246" role="img" aria-label="' + f1(mi) + ' de 267 milhas, ' + f1(pc) + '% concluído">' +
+    var svg = '<svg class="vz-gauge" viewBox="-22 -4 504 264" role="img" aria-label="' + f1(mi) + ' de 267 milhas, ' + f1(pc) + '% concluído">' +
       '<path ' + arc + ' stroke="rgba(255,255,255,.08)"/>' +
       '<path class="f" ' + arc + ' stroke="' + HOT + '" stroke-dasharray="267 534" stroke-dashoffset="' + (calm ? 267 - v : 267) + '"/>';
+    /* dia em que o acumulado passou de cada marco */
+    var ds = Object.keys(dias).filter(function (x) { return x >= VR.ini && x <= VR.fim; }).sort();
+    function quando(m) {
+      for (var i = 0, t = 0; i < ds.length; i++) { t += dias[ds[i]] / K; if (t >= m - 1e-6) return ds[i].slice(8) + '/' + ds[i].slice(5, 7); }
+      return '';
+    }
+    function rotulo(x, y, nome, m, anc) {
+      var q = quando(m), st = anc ? ' style="text-anchor:' + anc + '"' : '';
+      return '<text' + st + ' class="' + (q ? 'ok' : '') + '" x="' + x + '" y="' + y + '">' + nome + '</text>' + (q ? '<text' + st + ' class="dt" x="' + x + '" y="' + (y + 13) + '">' + q + '</text>' : '');
+    }
+    for (var i = 1; i < 10; i++) {
+      var m10 = VR.mi * i / 10, p10 = at(m10, 190);
+      svg += tick(m10, 148, 176, '#8892a4', 1) + rotulo(p10[0], p10[1] - (i > 2 && i < 8 ? 9 : 3), i * 10 + '%', m10, i < 4 ? 'end' : i > 6 ? 'start' : '');
+    }
+    /* marcos da prova: por dentro do arco */
     VR.marcos.forEach(function (x) {
-      var p = at(x[0], 184); svg += tick(x[0], 144, 178, '#8892a4', 2) + '<text x="' + (p[0] - (x[0] < 100 ? 34 : 0)) + '" y="' + p[1] + '">' + x[1] + ' · ' + x[0] + '</text>';
+      var p = at(x[0], x[0] < 100 ? 138 : 128); svg += tick(x[0], 140, 180, '#e8eaed', 2) + rotulo(p[0], p[1] + (x[0] < 100 ? 6 : 4), x[1], x[0], x[0] < 100 ? 'start' : '');
     });
     if (dia && hoje <= VR.fim && falta) svg += tick(ritmo, 138, 182, '#e8eaed', 3);
-    svg += '<text class="n" x="230" y="172">' + f1(mi) + '</text><text x="230" y="193">de 267 milhas</text><text class="p" x="230" y="215">' + f1(pc) + '%</text>' +
-      '<text x="70" y="240">0</text><text x="390" y="240">267</text></svg>';
+    svg += '<text class="n" x="230" y="188">' + f1(mi) + '</text><text x="230" y="204">de 267 milhas</text><text class="p" x="230" y="223">' + f1(pc) + '%</text>' +
+      '<text x="70" y="240">0</text>' + rotulo(390, 240, '267', VR.mi) + '</svg>';
     var k = [[f1(km) + ' km', 'feitos'], [f1(falta * K) + ' km', 'faltam · ' + f1(falta) + ' mi']];
     if (falta && hoje <= VR.fim) k.push([rest, rest === 1 ? 'dia restante' : 'dias restantes'], [f1(falta * K / Math.max(1, rest)) + ' km', 'por dia até 31/jan']);
     body.innerHTML = svg + '<div class="vz-kpis">' + k.map(function (x) { return '<div><b>' + x[0] + '</b>' + x[1] + '</div>'; }).join('') + '</div>' +
       '<div class="vz-note" style="text-align:center;margin-top:12px">' + (!falta ? '🏁 267 milhas concluídas!' : hoje <= VR.fim ? 'Traço branco: onde estaria hoje em ritmo constante (' + f1(ritmo) + ' mi).' : 'Desafio encerrado em 31/jan.') +
-      ' Só corrida e caminhada · Garmin até ' + upd.split('-').reverse().join('/') + '</div>';
+      ' A data em cada marco é o dia em que você chegou a ele. Só corrida e caminhada · Garmin até ' + upd.split('-').reverse().join('/') + '</div>';
     var fill = body.querySelector('.f');
     if (!calm) requestAnimationFrame(function () { requestAnimationFrame(function () { fill.style.strokeDashoffset = 267 - v; }); });
   }
@@ -103,7 +123,7 @@
         return '<details class="vz-fb"' + (i < 2 ? ' open' : '') + '><summary><b>' + dm(x.d) + '/' + x.d.slice(0, 4) + '</b><span>' + m + '</span></summary>' +
           '<p>' + (x.resumo ? t(x.resumo) : 'O app não gerou resumo neste treino.') + '</p>' +
           (x.resistencia.length ? '<h4>Resistência</h4><ul>' + x.resistencia.map(function (l) { return '<li>' + t(l) + '</li>'; }).join('') + '</ul>' : '') +
-          (x.notas.length ? '<h4>Notas</h4><ul>' + x.notas.map(function (n) { return '<li><small>' + n.hora + (n.km ? ' · km ' + n1(n.km) : '') + '</small> ' + t(n.texto) + '</li>'; }).join('') + '</ul>' : '') + '</details>';
+          (x.notas.length ? '<h4>Notas</h4><ul>' + x.notas.map(function (n) { return '<li><small>' + n.hora + (n.km ? ' · km ' + n1(n.km) : '') + '</small> ' + t(n.texto) + (n.dados ? '<br><small>📊 ' + n.dados.map(t).join(' · ') + '</small>' : '') + '</li>'; }).join('') + '</ul>' : '') + '</details>';
       }).join('');
     }).catch(function () { qb.innerHTML = '<div class="vz-note">Não consegui carregar os feedbacks. Recarregue a página.</div>'; f.remove(); });
   }

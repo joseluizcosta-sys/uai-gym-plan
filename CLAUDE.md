@@ -203,6 +203,19 @@ script descarta testes (<1 km), cópias e falas soltas; nunca publicar a seção
 
 ## Peso antes e depois (aba Nutrição)
 
-`peso.js` guarda os registros em `localStorage` (`peso_treinos`), só no aparelho: não publicar pesos nem
-ligar à sincronização com o GitHub sem o José pedir. Suor = antes − depois + bebido. Os dados do teste do
-suor vêm do relatório Gx Sweat Patch de 09/03/2022.
+`peso.js` guarda em `localStorage` (`peso_treinos`) e, com a sincronização ativa, grava `peso_treinos.enc.json`
+pela API do GitHub, criptografado com a senha do José (PBKDF2 + AES-GCM). Repositório público: nunca gravar os pesos
+abertos, nem pedir ou anotar a senha ou o token. Com token = registra; só com a senha = consulta.
+Suor = antes − depois + bebido (sem duração, a pedido). Teste do suor: relatório Gx Sweat Patch de 09/03/2022.
+
+## Painel: 2027 em diante, com planejados (01/01/2027)
+
+`INI` em `painel.js` é o corte. O histórico de 2026 em `athlete_data.json` só serve de referência (fadiga, esforço, ritmo
+esperado): não apagar nem usar `--full` antes de abril. Planejado que falta fazer = `TODO` (tracejado), com tempo e carga
+estimados pelo ritmo mediano recente. BR135 entra com 240 km (`RACES`). Rodar `tools/build_athlete_data.py` quando o
+coach publicar treinos.
+
+## Marcos do medidor 267 VR
+
+Marcos da prova + um a cada 10%, com a data em que foram atingidos. Atividade que passa da meia-noite traz `km_by_day`
+em `garmin_metrics.json` (repartido pelo tempo em `~/garmin-github-mcp/sync_metrics.py`).
