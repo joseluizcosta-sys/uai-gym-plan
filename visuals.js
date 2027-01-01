@@ -1,4 +1,4 @@
-/* Aba Visuals: medidor do Badwater 267 VR (lê garmin_metrics.json) */
+/* Aba Visuals: medidor do Badwater 267 VR (garmin_metrics.json) e feedbacks do Running Partner (feedback.json) */
 (function () {
   var root = document.getElementById('visuals-root'), started = false;
   if (!root) return;
@@ -72,10 +72,47 @@
     if (!calm) requestAnimationFrame(function () { requestAnimationFrame(function () { fill.style.strokeDashoffset = 267 - v; }); });
   }
 
+  /* Running Partner: temas das notas por treino + feedback de cada treino */
+  function feedback() {
+    var q = card('🗣️ O que dizem as minhas notas'), f = card('🎧 Feedback do Running Partner');
+    q.classList.add('vz-wide'); f.classList.add('vz-wide');
+    var qb = el('div', null, '<div class="vz-note">Carregando…</div>', q), fb = el('div', null, null, f);
+    function t(x) { return String(x).replace(/[&<>"]/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+    function dm(d) { return d.slice(8) + '/' + d.slice(5, 7); }
+    function n1(x) { return x.toLocaleString('pt-BR', { maximumFractionDigits: 1 }); }
+    fetch('feedback.json', { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+      var tr = d.treinos, rec = tr.slice(-8), N = rec.length, temas = {};
+      rec.forEach(function (x, i) { x.notas.forEach(function (n) {
+        var k = temas[n.tema] = temas[n.tema] || { id: n.tema, c: {}, total: 0 };
+        k.c[i] = (k.c[i] || 0) + 1; k.total++;
+      }); });
+      var L = Object.keys(temas).map(function (k) { var x = temas[k]; x.dias = Object.keys(x.c).length; return x; })
+        .sort(function (a, b) { return b.dias - a.dias || b.total - a.total; });
+      if (!L.length) { qb.innerHTML = '<div class="vz-note">Ainda não há notas.</div>'; } else {
+        var DOR = /^(panturrilha|joelho|pe|costas|coxa|dor)$/, top = L[0];
+        qb.innerHTML = '<div class="vz-lead"><b>' + t(d.temas[top.id]) + '</b> aparece em ' + top.dias + ' de ' + N + ' treinos</div>' +
+          '<div class="vz-scroll"><table class="vz-mx"><thead><tr><th></th>' + rec.map(function (x) { return '<th scope="col">' + dm(x.d) + '<small>' + Math.round(x.km) + ' km</small></th>'; }).join('') + '<th scope="col">Treinos</th></tr></thead><tbody>' +
+          L.map(function (k) {
+            return '<tr class="' + (DOR.test(k.id) ? 'dor' : '') + '"><th scope="row">' + t(d.temas[k.id]) + '</th>' + rec.map(function (x, i) {
+              var c = k.c[i]; return '<td>' + (c ? '<i style="--s:' + (c > 1 ? 30 : 22) + 'px" aria-label="' + c + (c > 1 ? ' notas' : ' nota') + '">' + c + '</i>' : '<span aria-hidden="true">·</span>') + '</td>';
+            }).join('') + '<td><b>' + k.dias + '</b></td></tr>';
+          }).join('') + '</tbody></table></div><div class="vz-note">O número é a quantidade de notas do tema em cada treino. Vermelho: dor.</div>';
+      }
+      fb.innerHTML = tr.slice().reverse().map(function (x, i) {
+        var m = [n1(x.km) + ' km', x.min + ' min', x.fc && 'FC ' + x.fc, x.drift != null && 'drift ' + (x.drift > 0 ? '+' : '') + n1(x.drift) + '%', x.temp != null && Math.round(x.temp) + '°C'].filter(Boolean).join(' · ');
+        return '<details class="vz-fb"' + (i < 2 ? ' open' : '') + '><summary><b>' + dm(x.d) + '/' + x.d.slice(0, 4) + '</b><span>' + m + '</span></summary>' +
+          '<p>' + (x.resumo ? t(x.resumo) : 'O app não gerou resumo neste treino.') + '</p>' +
+          (x.resistencia.length ? '<h4>Resistência</h4><ul>' + x.resistencia.map(function (l) { return '<li>' + t(l) + '</li>'; }).join('') + '</ul>' : '') +
+          (x.notas.length ? '<h4>Notas</h4><ul>' + x.notas.map(function (n) { return '<li><small>' + n.hora + (n.km ? ' · km ' + n1(n.km) : '') + '</small> ' + t(n.texto) + '</li>'; }).join('') + '</ul>' : '') + '</details>';
+      }).join('');
+    }).catch(function () { qb.innerHTML = '<div class="vz-note">Não consegui carregar os feedbacks. Recarregue a página.</div>'; f.remove(); });
+  }
+
   function start() {
     if (started) return;
     started = true;
     gauge();
+    feedback();
   }
   document.getElementById('nav-visuals').addEventListener('click', start);
 })();

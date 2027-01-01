@@ -1,0 +1,156 @@
+{
+ "temas": {
+  "panturrilha": "Dor na panturrilha",
+  "joelho": "Dor no joelho",
+  "pe": "Dor no pé",
+  "costas": "Dor nas costas",
+  "coxa": "Dor na coxa ou quadril",
+  "dor": "Outras dores",
+  "cansaco": "Cansaço",
+  "gi": "Estômago",
+  "agua": "Sede ou fome",
+  "clima": "Calor ou frio",
+  "humor": "Ânimo",
+  "registro": "Relógio ou registro",
+  "outro": "Outras notas"
+ },
+ "treinos": [
+  {
+   "d": "2026-12-12",
+   "km": 20.9,
+   "min": 108,
+   "fc": null,
+   "temp": null,
+   "drift": 8.0,
+   "resumo": "Treino com desconforto na panturrilha direita e cansaço leve ao final, mantendo ritmo controlado na resistência.",
+   "resistencia": [],
+   "notas": [
+    {
+     "hora": "08:59",
+     "km": null,
+     "tema": "panturrilha",
+     "texto": "Desconforto na panturrilha direita"
+    },
+    {
+     "hora": "10:02",
+     "km": null,
+     "tema": "cansaco",
+     "texto": "Cansaço no final do treino"
+    }
+   ]
+  },
+  {
+   "d": "2026-12-22",
+   "km": 12.1,
+   "min": 96,
+   "fc": 122,
+   "temp": 23.0,
+   "drift": 20.0,
+   "resumo": "Treino marcado por dor na panturrilha a partir do km 6, com intensificação próximo ao final.",
+   "resistencia": [],
+   "notas": [
+    {
+     "hora": "06:47",
+     "km": null,
+     "tema": "panturrilha",
+     "texto": "Dor na panturrilha no quilômetro 6"
+    },
+    {
+     "hora": "06:49",
+     "km": null,
+     "tema": "panturrilha",
+     "texto": "Dor aguda (expressão de desconforto)"
+    }
+   ]
+  },
+  {
+   "d": "2026-12-24",
+   "km": 12.0,
+   "min": 94,
+   "fc": 128,
+   "temp": 25.0,
+   "drift": 20.0,
+   "resumo": "",
+   "resistencia": [],
+   "notas": [
+    {
+     "hora": "07:40",
+     "km": null,
+     "tema": "cansaco",
+     "texto": "Anota aí pesada"
+    },
+    {
+     "hora": "08:04",
+     "km": null,
+     "tema": "panturrilha",
+     "texto": "Só pra anotar que eu estou com dor na panturrilha"
+    }
+   ]
+  },
+  {
+   "d": "2026-12-26",
+   "km": 29.8,
+   "min": 236,
+   "fc": 123,
+   "temp": 29.0,
+   "drift": 16.0,
+   "resumo": "Treino com poucas manifestações de desconforto. No final, sinal de cansaço e pequena frustração, mas sem dores ou sintomas gastrointestinais relatados.",
+   "resistencia": [
+    "FC no mesmo esforço (já descontados ritmo, inclinação e altitude): subiu 4,4 bpm por hora",
+    "Sem queda além do seu normal",
+    "Correndo: 9 min abaixo do VT1 (122 bpm), 95 min entre os limiares, 20 min no VT2 (145 bpm) ou acima",
+    "Antes do treino: variabilidade cardíaca abaixo do seu normal",
+    "Para levar ao treinador: resistência boa hoje; manter os longos regulares."
+   ],
+   "notas": [
+    {
+     "hora": "12:17",
+     "km": null,
+     "tema": "cansaco",
+     "texto": "Só mais um bocadinho"
+    },
+    {
+     "hora": "12:18",
+     "km": 27.2,
+     "tema": "registro",
+     "texto": "perdi um km com relógio parado andando"
+    },
+    {
+     "hora": "12:23",
+     "km": null,
+     "tema": "humor",
+     "texto": "Expressão de desabafo/frustração no final do treino"
+    }
+   ]
+  },
+  {
+   "d": "2027-01-01",
+   "km": 13.8,
+   "min": 94,
+   "fc": 127,
+   "temp": 27.0,
+   "drift": 11.0,
+   "resumo": "Treino marcado por desconforto na região direita do corpo, com intensidade leve a moderada.",
+   "resistencia": [
+    "FC no mesmo esforço (já descontados ritmo, inclinação e altitude): subiu 8,3 bpm por hora",
+    "Sem queda além do seu normal",
+    "Correndo: 8 min abaixo do VT1 (122 bpm), 53 min entre os limiares, 3 min no VT2 (145 bpm) ou acima",
+    "Para levar ao treinador: resistência boa hoje; manter os longos regulares."
+   ],
+   "notas": [
+    {
+     "hora": "09:04",
+     "km": 7.5,
+     "tema": "panturrilha",
+     "texto": "leve o incômodo na panturrilha direita"
+    },
+    {
+     "hora": "09:18",
+     "km": null,
+     "tema": "panturrilha",
+     "texto": "Incômodo na região direita aumentando"
+    }
+   ]
+  }
+ ]
+}

@@ -192,3 +192,10 @@ mais rodar o script a cada atualização. O código antigo está no histórico d
 `gauge()` em `visuals.js` soma corrida + caminhada de 01 a 31/01/2027 a partir de `garmin_metrics.json`
 (atualiza com o sync diário). Em março/2027 o sync começa a cortar janeiro (limite de 60 dias) e o medidor
 passa a completar com `athlete_data.json`: rodar `tools/build_athlete_data.py` em fevereiro, antes disso.
+
+## Feedback do Running Partner (aba Visuals)
+
+`feedback()` em `visuals.js` desenha `feedback.json`: matriz de temas das notas por treino + feedback de
+cada treino. Gerar com `python3 tools/build_feedback.py` (lê "Relatórios de Treino" no Obsidian) **a cada
+atualização do dashboard**, revisar o texto novo e incluir `feedback.json` no commit. O site é público: o
+script descarta testes (<1 km), cópias e falas soltas; nunca publicar a seção "O que eu ouvi".
