@@ -1,6 +1,37 @@
 {
-  "last_updated": "2026-12-31",
+  "last_updated": "2027-01-01",
   "entries": [
+    {
+      "date": "2027-01-01",
+      "hrv": 31,
+      "rhr": 54,
+      "sleep_score": 79,
+      "sleep_hours": 6.3,
+      "body_battery_peak": 73,
+      "body_battery_end": 52,
+      "steps": 14242,
+      "weight": null,
+      "body_fat": null,
+      "activities": [
+        {
+          "type": "rest",
+          "name": "Descanso",
+          "distance_km": null,
+          "duration_min": null,
+          "pace_min_per_km": null,
+          "hr_avg": null,
+          "elevation_gain_m": null,
+          "training_load": null,
+          "hr_zones": {
+            "z1_sec": 0,
+            "z2_sec": 0,
+            "z3_sec": 0,
+            "z4_sec": 0,
+            "z5_sec": 0
+          }
+        }
+      ]
+    },
     {
       "date": "2026-12-31",
       "hrv": 26,
@@ -9,7 +40,7 @@
       "sleep_hours": 5.4,
       "body_battery_peak": 54,
       "body_battery_end": 21,
-      "steps": 2177,
+      "steps": 2223,
       "weight": null,
       "body_fat": null,
       "activities": [
@@ -1932,37 +1963,6 @@
             "z2_sec": 557,
             "z3_sec": 2949,
             "z4_sec": 464,
-            "z5_sec": 0
-          }
-        }
-      ]
-    },
-    {
-      "date": "2026-11-02",
-      "hrv": 31,
-      "rhr": 51,
-      "sleep_score": 69,
-      "sleep_hours": 5.9,
-      "body_battery_peak": 74,
-      "body_battery_end": 38,
-      "steps": 1270,
-      "weight": null,
-      "body_fat": null,
-      "activities": [
-        {
-          "type": "rest",
-          "name": "Descanso",
-          "distance_km": null,
-          "duration_min": null,
-          "pace_min_per_km": null,
-          "hr_avg": null,
-          "elevation_gain_m": null,
-          "training_load": null,
-          "hr_zones": {
-            "z1_sec": 0,
-            "z2_sec": 0,
-            "z3_sec": 0,
-            "z4_sec": 0,
             "z5_sec": 0
           }
         }
