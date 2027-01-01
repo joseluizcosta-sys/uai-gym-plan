@@ -107,3 +107,20 @@ dialog.pn-dlg::backdrop{background:rgba(5,6,8,.72);backdrop-filter:blur(4px)}
 #p-painel details{margin-top:10px;font-size:12px;color:var(--muted)}#p-painel summary{cursor:pointer}
 #p-painel svg{display:block;width:100%;overflow:visible}
 #p-painel svg text{fill:var(--muted);font-size:11px;font-family:inherit}
+.pn-chip{border:1px solid;border-radius:20px;padding:3px 10px;font-size:11px;font-weight:800}.pn-chip[hidden],.pn-calnav>button[hidden]{display:none}
+#pn-semana .pn-calnav strong{margin-right:0}#pn-semana .pn-chip{margin-right:auto}#pn-semana .pn-chip[hidden]+*{margin-left:auto}
+.pn-calnav>button:disabled{opacity:.35;cursor:default}
+.pn-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.pn-wd{border:1px solid var(--border);border-radius:10px;padding:8px;min-width:0}
+.pn-wd.now{border-color:var(--accent)}
+.pn-wd .d{font-size:11px;color:var(--muted);margin-bottom:6px}.pn-wd .d b{text-transform:uppercase}.pn-wd.now .d{color:var(--accent)}
+.pn-wd .c{display:grid;gap:6px}
+.pn-wd button{display:block;width:100%;text-align:left;background:none;border:0;border-left:3px solid var(--c);color:var(--text);padding:2px 0 2px 7px;font-size:12px;line-height:1.35;cursor:pointer;overflow-wrap:anywhere}
+.pn-wd button:hover b{text-decoration:underline}
+.pn-wd button b,.pn-wd button span{display:block}.pn-wd button span{font-size:11px;color:var(--muted)}
+.pn-wd .f b{font-size:15px}.pn-wd .p{border-left-style:dashed}.pn-wd .p.ok b{font-weight:400;font-size:11px;color:var(--muted)}
+.pn-wd .z{display:flex;gap:1px;height:8px;border-radius:3px;overflow:hidden}
+@media(max-width:900px){.pn-week{grid-template-columns:1fr}.pn-wd{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px}.pn-wd .d{margin:0}.pn-wd .d b{display:block}}
+.pn-fp{padding:7px 0;border-bottom:1px solid var(--border);font-size:13px}.pn-fp:last-of-type{border-bottom:0}
+.pn-fp>div:first-child{display:flex;justify-content:space-between;gap:2px 8px;flex-wrap:wrap;margin-bottom:5px}.pn-fp span{color:var(--muted)}.pn-fp span i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px}
+.pn-fp small{color:var(--muted);font-weight:400}.pn-fp .pn-track{height:6px}

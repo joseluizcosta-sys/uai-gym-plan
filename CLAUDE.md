@@ -67,7 +67,8 @@ not automatic logic.
 - `athlete_data.json` — histórico da aba **Painel** (atividades do ano, prontidão, zonas
   de FC, etapas dos treinos planejados). Gerado, nunca editado à mão:
   `cd ~/scheduled-agent && .venv/bin/python ~/uai-gym-plan/tools/build_athlete_data.py`
-  (incremental; `--full` refaz o ano). Existe porque o sync corta `garmin_metrics.json`
+  (incremental; `--full` refaz o ano). Roda sozinho todo dia às 9h, dentro de
+  `~/garmin-github-mcp/mark_today.py`. Existe porque o sync corta `garmin_metrics.json`
   em 60 dias. Dias novos chegam ao Painel por `garmin_metrics.json` mesmo sem rodar o script;
   prontidão e etapas dos treinos só mudam quando ele roda.
 
@@ -86,14 +87,18 @@ not automatic logic.
 - Top-level tabs are `<div class="page" id="p-<id>">`; `show(id, btn)` toggles
   class `a`. CSS: `.page{display:none}` / `.page.a{display:block}`.
 - **`painel` — "Painel"** (dez/2026): `#p-painel` contém só `#painel-root`; todo o conteúdo é
-  montado por `painel.js` + `painel.css` (classes `pn-*`) ao abrir a aba. Lê também do HTML a
-  ficha de `#p-forca` (`.ex`) e os cards futuros de `#p-garmin` (`.gday`): manter essa marcação.
+  montado por `painel.js` + `painel.css` (classes `pn-*`) ao abrir a aba. Lê do HTML só a
+  ficha de `#p-forca` (`.ex`): manter essa marcação. **Não depende de `#p-garmin`.** No topo fica a
+  semana do plano (`week()`), com fase vinda de `RACES` (`taper` em semanas, `rest` em dias);
+  "Feito e programado" compara o realizado com tudo o que o coach publicou.
+  Rótulos ao passar o mouse: `hov`/`hovp`; em outras abas, `window.dashTip`.
   Ao mudar `painel.js`/`painel.css`, suba o `?v=` no `index.html`. Provas-alvo do cabeçalho:
   constante `RACES`. A fadiga muscular é uma estimativa por carga, não uma medição.
 - **Contagem para a largada:** use `<span data-largada="AAAA-MM-DD">N dias</span>`; um script
   recalcula. Ao trocar a prova-alvo, mude a data nesses elementos (topo e banner) e em `RACES`.
 - **Other tab ids (4, since Jul/2026 reformulation):**
-  - `garmin` — **"Plano Branca"**, the default/active tab on load
+  - `garmin` — **"Plano Branca"** (sai depois da BR135, com confirmação do José; não criar
+    semanas, barras nem linhas novas nela), the default/active tab on load
     (`<div class="page a" id="p-garmin">`). Weekly plan + Garmin recovery
     analysis (HRV/RHR/BB charts). Has a "🎯 Prova-alvo atual" banner near the
     top — update it manually when the target race changes.

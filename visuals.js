@@ -88,6 +88,19 @@
     body.innerHTML = svg + '<div class="vz-kpis">' + k.map(function (x) { return '<div><b>' + x[0] + '</b>' + x[1] + '</div>'; }).join('') + '</div>' +
       '<div class="vz-note" style="text-align:center;margin-top:12px">' + (!falta ? '🏁 267 milhas concluídas!' : hoje <= VR.fim ? 'Traço branco: onde estaria hoje em ritmo constante (' + f1(ritmo) + ' mi).' : 'Desafio encerrado em 31/jan.') +
       ' A data em cada marco é o dia em que você chegou a ele. Só corrida e caminhada · Garmin até ' + upd.split('-').reverse().join('/') + '</div>';
+    /* rótulo ao passar o mouse: valor atual e o ponto do arco sob o cursor */
+    var sv = body.querySelector('svg');
+    sv.addEventListener('pointermove', function (e) {
+      if (!window.dashTip) return;
+      var q = new DOMPoint(e.clientX, e.clientY).matrixTransform(sv.getScreenCTM().inverse()), dx = q.x - 230, dy = 218 - q.y, rr = Math.hypot(dx, dy);
+      var linhas = [[f1(km) + ' km', f1(mi) + ' mi · ' + f1(pc) + '%', HOT]];
+      if (rr > 125 && rr < 215 && dy > -6) {
+        var m = Math.max(0, Math.min(VR.mi, VR.mi * (1 - Math.atan2(Math.max(0, dy), dx) / Math.PI))), dt = m <= mi && quando(m);
+        linhas.push([f1(m) + ' mi', 'neste ponto · ' + (dt ? 'passou em ' + dt : 'faltam ' + f1((m - mi) * K) + ' km')]);
+      }
+      dashTip.show(e, 'Feito até agora', linhas);
+    });
+    sv.addEventListener('pointerleave', function () { if (window.dashTip) dashTip.hide(); });
     var fill = body.querySelector('.f');
     if (!calm) requestAnimationFrame(function () { requestAnimationFrame(function () { fill.style.strokeDashoffset = 267 - v; }); });
   }
@@ -114,10 +127,17 @@
           '<div class="vz-scroll"><table class="vz-mx"><thead><tr><th></th>' + rec.map(function (x) { return '<th scope="col">' + dm(x.d) + '<small>' + Math.round(x.km) + ' km</small></th>'; }).join('') + '<th scope="col">Treinos</th></tr></thead><tbody>' +
           L.map(function (k) {
             return '<tr class="' + (DOR.test(k.id) ? 'dor' : '') + '"><th scope="row">' + t(d.temas[k.id]) + '</th>' + rec.map(function (x, i) {
-              var c = k.c[i]; return '<td>' + (c ? '<i style="--s:' + (c > 1 ? 30 : 22) + 'px" aria-label="' + c + (c > 1 ? ' notas' : ' nota') + '">' + c + '</i>' : '<span aria-hidden="true">·</span>') + '</td>';
+              var c = k.c[i]; return '<td>' + (c ? '<i data-k="' + t(k.id) + '" data-i="' + i + '" style="--s:' + (c > 1 ? 30 : 22) + 'px" aria-label="' + c + (c > 1 ? ' notas' : ' nota') + '">' + c + '</i>' : '<span aria-hidden="true">·</span>') + '</td>';
             }).join('') + '<td><b>' + k.dias + '</b></td></tr>';
           }).join('') + '</tbody></table></div><div class="vz-note">O número é a quantidade de notas do tema em cada treino. Vermelho: dor.</div>';
       }
+      qb.addEventListener('pointermove', function (e) {
+        var a = e.target.closest && e.target.closest('i[data-k]');
+        if (!window.dashTip) return; if (!a) return dashTip.hide();
+        var x = rec[+a.dataset.i], ns = x.notas.filter(function (n) { return n.tema === a.dataset.k; });
+        dashTip.show(e, d.temas[a.dataset.k] + ' · ' + dm(x.d), [[ns.length + (ns.length > 1 ? ' notas' : ' nota'), ns.map(function (n) { return n.km ? 'km ' + n1(n.km) : n.hora; }).join(', ')]]);
+      });
+      qb.addEventListener('pointerleave', function () { if (window.dashTip) dashTip.hide(); });
       fb.innerHTML = tr.slice().reverse().map(function (x, i) {
         var m = [n1(x.km) + ' km', x.min + ' min', x.fc && 'FC ' + x.fc, x.drift != null && 'drift ' + (x.drift > 0 ? '+' : '') + n1(x.drift) + '%', x.temp != null && Math.round(x.temp) + '°C'].filter(Boolean).join(' · ');
         return '<details class="vz-fb"' + (i < 2 ? ' open' : '') + '><summary><b>' + dm(x.d) + '/' + x.d.slice(0, 4) + '</b><span>' + m + '</span></summary>' +
