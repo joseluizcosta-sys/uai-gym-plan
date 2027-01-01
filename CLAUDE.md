@@ -24,6 +24,7 @@ José now trains toward **several independent races**, each with its own periodi
 | Paraty Brazil by UTMB — PTR58 | 19/09/2026 | 58 km | +3.400 m |
 | Brazil135 Ultramarathon (solo) | 07/01/2027 | 217,3 km (135 mi) / 240,6 km (150 mi), GPX 2027* | 5.259 m GPX / 6.832 m prova (217 km)** |
 | Comrades Marathon 2027 (100ª edição, Down Run) | 13/06/2027 | ~87 km | alto impacto excêntrico |
+| Badwater 267 VR (virtual) | 01–31/01/2027 | 267 mi / 430 km | livre |
 | Maratona de São Paulo | 04/04/2027 | 42,195 km | ~190 m (não oficial) |
 | UMCC 160K | 15/04/2027 | 161,8 km | 4.373 m |
 | UAI 170K | 09/07/2027 | 170 km | ~3.800 m (ref. 2024) |
@@ -186,3 +187,9 @@ mini-bars → div-integrity → deltas → commit → push routine.
 dashboard**, rode `~/scheduled-agent/.venv/bin/python build_visuals.py` e inclua
 `visuals.json` no commit. O site é público: o JSON guarda só o formato dos
 trajetos (nunca coordenadas; 200 m cortados em cada ponta).
+
+## Medidor Badwater 267 VR (aba Visuals)
+
+`gauge()` em `visuals.js` soma corrida + caminhada de 01 a 31/01/2027 a partir de `garmin_metrics.json`
+(atualiza com o sync diário). Em março/2027 o sync começa a cortar janeiro (limite de 60 dias) e o medidor
+passa a completar com `athlete_data.json`: rodar `tools/build_athlete_data.py` em fevereiro, antes disso.

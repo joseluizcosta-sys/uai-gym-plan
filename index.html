@@ -1591,6 +1591,14 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-t
 .vz-hud b small{font-size:16px}
 .vz-hud span{display:flex;justify-content:space-between;margin-top:6px;font:700 11px ui-monospace,monospace;text-transform:uppercase}
 .vz-hud i{font-style:normal}
+.vz-gauge{display:block;width:100%;max-width:560px;margin:0 auto}
+.vz-gauge text{fill:var(--muted);font-size:11px;font-weight:700;text-anchor:middle}
+.vz-gauge .n{fill:var(--text);font-size:54px;font-weight:900}
+.vz-gauge .p{fill:var(--accent);font-size:15px;font-weight:800}
+.vz-gauge .f{transition:stroke-dashoffset 1.4s ease-out}
+.vz-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px;text-align:center;font-size:12px;color:var(--muted)}
+@media(max-width:600px){.vz-kpis{grid-template-columns:1fr 1fr}}
+.vz-kpis b{display:block;font-size:20px;color:var(--text)}
 </style>
 <div class="page" id="p-visuals">
   <div id="visuals-root"></div>
@@ -1598,9 +1606,19 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-t
 
 <div class="page" id="p-provas">
   <div class="ph">🏅 Provas — Calendário 2027/28</div>
-  <p class="ps">7 provas no horizonte. Clique em uma prova para ver o detalhe completo.</p>
+  <p class="ps">8 provas no horizonte. Clique em uma prova para ver o detalhe completo.</p>
 
   <div class="provas-list" id="provas-list-view">
+    <div class="prova-card" onclick="showProva('vr267')">
+      <div class="pc-name">🌵 Badwater 267 VR</div>
+      <div class="pc-date">01 a 31 Jan 2027 · em andamento</div>
+      <div class="pc-stats">
+        <div><b>267 mi</b>430 km</div>
+        <div><b>Livre</b>Percurso</div>
+        <div><b>31 dias</b>Prazo</div>
+      </div>
+      <div class="pc-insc">✅ Inscrito</div>
+    </div>
     <div class="prova-card" onclick="showProva('br135')">
       <div class="pc-name">🏔️ Brazil135 Solo</div>
       <div class="pc-date">07 Jan 2027</div>
@@ -1670,6 +1688,45 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-t
       <div class="pc-insc">📝 Inscrição 2028: não abriu</div>
     </div>
   </div>
+
+<div class="prova-detail prova-info" id="pd-vr267">
+  <button class="prova-back" onclick="showProvasList()">← Voltar para Provas</button>
+  <div class="ph">🌵 Badwater 267 VR — prova virtual</div>
+  <p class="ps">267 milhas a pé em janeiro, em qualquer lugar · 01 a 31 Jan 2027 · <a href="https://www.badwater.com/event/badwater267vr/" target="_blank" rel="noopener" style="color:var(--accent)">página oficial ↗</a> · progresso na aba Visuals</p>
+
+  <div class="profile-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-bottom:28px">
+    <div class="info-box" style="border-color:rgba(245,166,35,.4)">
+      <h3>🏁 Evento</h3>
+      <div class="stat-row"><span class="sl">Período</span><span class="sv">01 a 31 Jan 2027</span></div>
+      <div class="stat-row"><span class="sl">Formato</span><span class="sv">Virtual · soma de atividades</span></div>
+      <div class="stat-row"><span class="sl">Divisão</span><span class="sv">Running (só a pé)</span></div>
+      <div class="stat-row"><span class="sl">Resultado</span><span class="sv">A partir de 01 Fev 2027</span></div>
+    </div>
+    <div class="info-box" style="border-color:rgba(79,156,249,.4)">
+      <h3>📏 Distância</h3>
+      <div class="stat-row"><span class="sl">Total</span><span class="sv">267 mi · 430 km</span></div>
+      <div class="stat-row"><span class="sl">1. Cape Fear</span><span class="sv">51 mi</span></div>
+      <div class="stat-row"><span class="sl">2. Salton Sea</span><span class="sv">81 mi</span></div>
+      <div class="stat-row"><span class="sl">3. Badwater 135</span><span class="sv">135 mi</span></div>
+      <div class="stat-row"><span class="sl">Altimetria</span><span class="sv">Livre</span></div>
+    </div>
+    <div class="info-box" style="border-color:rgba(62,207,142,.4)">
+      <h3>📝 Inscrição</h3>
+      <div class="stat-row"><span class="sl">Situação</span><span class="sv"><span style="color:var(--green)">✅ Inscrito</span></span></div>
+      <div class="stat-row"><span class="sl">Data limite</span><span class="sv">04 Jan 2027</span></div>
+      <div class="stat-row"><span class="sl">Medalha</span><span class="sv">Exige as 267 mi no RunSignUp</span></div>
+    </div>
+    <div class="info-box" style="border-color:rgba(224,92,92,.4)">
+      <h3>⏱️ Regras</h3>
+      <div class="stat-row"><span class="sl">Conta</span><span class="sv">Corrida, caminhada, trilha, esteira</span></div>
+      <div class="stat-row"><span class="sl">Não conta</span><span class="sv">Natação, bike, elíptico</span></div>
+      <div class="stat-row"><span class="sl">Média necessária</span><span class="sv">8,6 mi (13,9 km) por dia</span></div>
+      <div class="stat-row"><span class="sl">Ao chegar a 267 mi</span><span class="sv">Parar de registrar</span></div>
+    </div>
+  </div>
+
+  <p style="font-size:11px;color:var(--muted)">Vence quem completa as 267 milhas com o menor tempo somado, contando o tempo total de cada saída, com as paradas. Consulta em 01/01/2027.</p>
+</div>
 
 <div class="prova-detail" id="pd-br135">
   <button class="prova-back" onclick="showProvasList()">← Voltar para Provas</button>
@@ -2165,6 +2222,6 @@ if (tb) trailObs.observe(tb);
 })();
 </script>
 <script src="painel.js?v=1"></script>
-<script src="visuals.js?v=18"></script>
+<script src="visuals.js?v=19"></script>
 </body>
 </html>
