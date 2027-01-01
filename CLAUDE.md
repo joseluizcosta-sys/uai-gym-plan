@@ -30,6 +30,7 @@ José now trains toward **several independent races**, each with its own periodi
 | UAI 170K | 09/07/2027 | 170 km | ~3.800 m (ref. 2024) |
 | UAI Reverse 235K | nov/2027, a confirmar | 235 km | 5.007–5.791 m |
 | Brazil135 2028 | jan/2028, a confirmar | 217/240 km | ver edição 2027 |
+| Badwater 135 2028 | jul/2028, a confirmar | 217 km | 4.450 m (ref. 2027) |
 
 *Brazil135 distance/elevation come directly from the official 2027 GPX (provided by
 José, downloaded 29/11/2026). His plan targets the 217 km finish. **D+ is
@@ -199,3 +200,9 @@ passa a completar com `athlete_data.json`: rodar `tools/build_athlete_data.py` e
 cada treino. Gerar com `python3 tools/build_feedback.py` (lê "Relatórios de Treino" no Obsidian) **a cada
 atualização do dashboard**, revisar o texto novo e incluir `feedback.json` no commit. O site é público: o
 script descarta testes (<1 km), cópias e falas soltas; nunca publicar a seção "O que eu ouvi".
+
+## Peso antes e depois (aba Nutrição)
+
+`peso.js` guarda os registros em `localStorage` (`peso_treinos`), só no aparelho: não publicar pesos nem
+ligar à sincronização com o GitHub sem o José pedir. Suor = antes − depois + bebido. Os dados do teste do
+suor vêm do relatório Gx Sweat Patch de 09/03/2022.

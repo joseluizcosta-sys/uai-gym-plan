@@ -95,6 +95,24 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
 .prova-card .pc-insc{margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;font-weight:700}
 .prova-info .stat-row{gap:12px}
 .prova-info .stat-row .sv{text-align:right}
+.nt-sec{margin-top:28px;padding-top:24px;border-top:1px solid var(--border)}
+.nt-mut{font-size:12px;color:var(--muted);line-height:1.5;margin:6px 0 12px}
+.nt-sup{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.nt-sup div{display:flex;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:14px}
+.nt-sup span{color:var(--muted)}
+.nt-big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;font-size:12px;color:var(--muted)}
+.nt-big b{display:block;font-size:24px;color:var(--blue)}
+.nt-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;align-items:end}
+.nt-form label{font-size:12px;color:var(--muted);font-weight:700;min-width:0}
+.nt-form input{display:block;width:100%;min-width:0;margin-top:4px;height:42px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:0 10px;font-size:16px;color-scheme:dark}
+.nt-form button{height:42px;border:0;border-radius:8px;background:var(--accent);color:#0b0d10;font-size:14px;font-weight:800;cursor:pointer}
+.nt-tab{overflow-x:auto}.nt-tab table{width:100%;border-collapse:collapse;font-size:13px;white-space:nowrap}
+.nt-tab th,.nt-tab td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--border)}
+.nt-tab th{font-size:11px;color:var(--muted)}.nt-tab th:first-child,.nt-tab td:first-child{text-align:left}
+.nt-tab small{display:block;color:var(--muted)}.nt-tab .al{color:var(--red);font-weight:800}
+.nt-tab button,.nt-bk button,.nt-bk label{background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.nt-bk{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.nt-bk input{position:absolute;width:1px;height:1px;opacity:0}
+.nt-bk label:focus-within{border-color:var(--accent)}
 .prova-back{background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:20px}
 .prova-back:hover{border-color:var(--accent);color:var(--accent)}
 .ph{font-size:20px;font-weight:900;margin-bottom:4px;display:flex;align-items:center;gap:10px}
@@ -832,6 +850,50 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-t
       </div>
     </div>
   </div>
+  <section class="nt-sec">
+    <div class="ph" style="font-size:17px">💊 Suplementos diários</div>
+    <div class="nt-sup">
+      <div><span>Resveratrol</span><b>1 comprimido</b></div>
+      <div><span>NAC</span><b>1 comprimido</b></div>
+      <div><span>Ômega 3</span><b>2 cápsulas</b></div>
+      <div><span>Vitamina C</span><b>100 mg</b></div>
+      <div><span>Vitamina D</span><b>4.000 UI</b></div>
+    </div>
+  </section>
+
+  <section class="nt-sec">
+    <div class="ph" style="font-size:17px">💧 Meu teste do suor</div>
+    <p class="nt-mut">Gx Sweat Patch (Gatorade) · 09/03/2022 · corrida de 35 min · 23°C · umidade 84%</p>
+    <div class="nt-big">
+      <div><b>1.730 mL/h</b>suor perdido</div>
+      <div><b>1.415 mg/L</b>sódio no suor</div>
+      <div><b>~2.450 mg/h</b>sódio perdido (calculado)</div>
+    </div>
+    <div class="nt-sup">
+      <div><span>Beber antes</span><b>332 mL</b></div>
+      <div><span>Beber durante</span><b>900 mL</b></div>
+      <div><span>Beber depois</span><b>560 mL</b></div>
+    </div>
+    <p class="nt-mut">As recomendações são da Gatorade e valem só para as condições do teste. A perda muda com ritmo, calor e duração: em ultra, caminhando, tende a ser menor. Os números são de perda, não uma meta de reposição.</p>
+  </section>
+
+  <section class="nt-sec">
+    <div class="ph" style="font-size:17px">⚖️ Peso antes e depois do treino</div>
+    <p class="nt-mut">Pese-se com pouca roupa e seco, nas mesmas condições. Anote tudo o que bebeu no treino.</p>
+    <form id="ps-form" class="nt-form">
+      <label>Data<input type="date" name="d" required></label>
+      <label>Treino<input type="text" name="n" maxlength="40" placeholder="Ex.: 18 km"></label>
+      <label>Duração (min)<input type="text" inputmode="numeric" name="m" required></label>
+      <label>Peso antes (kg)<input type="text" inputmode="decimal" name="a" required></label>
+      <label>Peso depois (kg)<input type="text" inputmode="decimal" name="p" required></label>
+      <label>Bebeu (mL)<input type="text" inputmode="numeric" name="b" placeholder="0"></label>
+      <button type="submit">Salvar</button>
+    </form>
+    <p id="ps-msg" class="nt-mut" role="status"></p>
+    <div id="ps-out"></div>
+    <div class="nt-bk"><button type="button" id="ps-exp">Baixar backup</button><label>Restaurar backup<input type="file" id="ps-imp" accept="application/json,.json"></label></div>
+    <p class="nt-mut">Os registros ficam só neste aparelho e não vão para o site público. Baixe um backup de vez em quando.</p>
+  </section>
 </div>
 
 <!-- ═══════════════ GARMIN PLAN ═══════════════ -->
@@ -1588,7 +1650,7 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-t
 
 <div class="page" id="p-provas">
   <div class="ph">🏅 Provas — Calendário 2027/28</div>
-  <p class="ps">8 provas no horizonte. Clique em uma prova para ver o detalhe completo.</p>
+  <p class="ps">9 provas no horizonte. Clique em uma prova para ver o detalhe completo.</p>
 
   <div class="provas-list" id="provas-list-view">
     <div class="prova-card" onclick="showProva('vr267')">
@@ -1670,6 +1732,16 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-t
         <div><b>60h / 68h</b>Corte</div>
       </div>
       <div class="pc-insc">📝 Inscrição 2028: não abriu</div>
+    </div>
+    <div class="prova-card" onclick="showProva('bw2028')">
+      <div class="pc-name">🔥 Badwater 135</div>
+      <div class="pc-date">Jul 2028 · data a confirmar</div>
+      <div class="pc-stats">
+        <div><b>217 km</b>Distância</div>
+        <div><b>4.450 m</b>D+</div>
+        <div><b>45h</b>Corte</div>
+      </div>
+      <div class="pc-insc">📝 Candidatura: jan 2028 (previsão)</div>
     </div>
   </div>
 
@@ -2045,6 +2117,44 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-t
   <p style="font-size:11px;color:var(--muted)">*Distâncias, altimetria, limites e prazos são os da edição 2027. Se o calendário se repetir, as inscrições para 2028 abrem em 01 Abr 2027 e fecham em 30 Jun 2027. Confirmar no site oficial. Consulta em 01/01/2027.</p>
 </div>
 
+<div class="prova-detail prova-info" id="pd-bw2028">
+  <button class="prova-back" onclick="showProvasList()">← Voltar para Provas</button>
+  <div class="ph">🔥 Badwater 135 — 2028</div>
+  <p class="ps">Death Valley → Whitney Portal, Califórnia (EUA) · Julho de 2028, data a confirmar · <a href="https://www.badwater.com/event/badwater-135/" target="_blank" rel="noopener" style="color:var(--accent)">página oficial ↗</a></p>
+
+  <div class="profile-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-bottom:28px">
+    <div class="info-box" style="border-color:rgba(245,166,35,.4)">
+      <h3>🏁 Evento</h3>
+      <div class="stat-row"><span class="sl">Data</span><span class="sv">A confirmar</span></div>
+      <div class="stat-row"><span class="sl">Edição 2027</span><span class="sv">19 a 21 Jul 2027</span></div>
+      <div class="stat-row"><span class="sl">Largada</span><span class="sv">Badwater Basin · −85 m</span></div>
+      <div class="stat-row"><span class="sl">Chegada</span><span class="sv">Whitney Portal · 2.548 m</span></div>
+    </div>
+    <div class="info-box" style="border-color:rgba(79,156,249,.4)">
+      <h3>📏 Distância &amp; Altimetria</h3>
+      <div class="stat-row"><span class="sl">Distância</span><span class="sv">135 mi · 217 km</span></div>
+      <div class="stat-row"><span class="sl">D+ / D−</span><span class="sv">4.450 m / 1.859 m</span></div>
+      <div class="stat-row"><span class="sl">Superfície</span><span class="sv">Asfalto</span></div>
+    </div>
+    <div class="info-box" style="border-color:rgba(62,207,142,.4)">
+      <h3>📝 Candidatura</h3>
+      <div class="stat-row"><span class="sl">Acesso</span><span class="sv">Só por convite</span></div>
+      <div class="stat-row"><span class="sl">Data limite 2028</span><span class="sv">Não publicada</span></div>
+      <div class="stat-row"><span class="sl">Referência 2027</span><span class="sv">02 a 20 Jan 2027</span></div>
+      <div class="stat-row"><span class="sl">Critério 2027</span><span class="sv">4 provas de 100 mi ou mais, uma recente</span></div>
+    </div>
+    <div class="info-box" style="border-color:rgba(224,92,92,.4)">
+      <h3>⏱️ Regras</h3>
+      <div class="stat-row"><span class="sl">Corte final</span><span class="sv">45 horas (2027)</span></div>
+      <div class="stat-row"><span class="sl">Equipe</span><span class="sv">2 a 4 pessoas · 1 veículo</span></div>
+      <div class="stat-row"><span class="sl">Pacer</span><span class="sv">A partir da milha 42</span></div>
+      <div class="stat-row"><span class="sl">Bastões</span><span class="sv">Proibidos</span></div>
+    </div>
+  </div>
+
+  <p style="font-size:11px;color:var(--muted)">A edição 2028 ainda não foi anunciada: dados e critérios são os da edição 2027 e podem mudar. Cada prova do currículo precisa ter 100 milhas (161 km) ou mais, sem etapas. Consulta em 01/01/2027.</p>
+</div>
+
 <div class="prova-detail" id="pd-comrades">
   <button class="prova-back" onclick="showProvasList()">← Voltar para Provas</button>
   <div class="ph">🇿🇦 Comrades Marathon 2027 — 100ª edição</div>
@@ -2207,5 +2317,6 @@ if (tb) trailObs.observe(tb);
 </script>
 <script src="painel.js?v=2"></script>
 <script src="visuals.js?v=21"></script>
+<script src="peso.js?v=1"></script>
 </body>
 </html>
