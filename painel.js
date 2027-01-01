@@ -6,8 +6,8 @@ const page = document.getElementById('p-painel');
 if (!page) return;
 // O Painel mostra de INI em diante. O histórico anterior só serve de referência (fadiga, esforço, ritmo esperado).
 const INI = '2027-01-01';
-// km e h: estimativa da prova enquanto não há registro (BR135: 240 km no ritmo da meta, 217 km em 55 h)
-const RACES = [{ d: '2027-01-07', n: 'Brazil 135 Solo', rest: 14, km: 240, h: 61, start: 8 }, { d: '2027-06-13', n: 'Comrades Marathon', rest: 14 }];
+// km e h: estimativa da prova enquanto não há registro (BR135: 240 km e o limite de 60 h, a pedido do José)
+const RACES = [{ d: '2027-01-07', n: 'Brazil 135 Solo', rest: 14, km: 240, h: 60, start: 8 }, { d: '2027-06-13', n: 'Comrades Marathon', rest: 14 }];
 const SPORT = { run: ['Corrida', '🏃'], swim: ['Natação', '🏊'], walk: ['Caminhada', '🚶'], bike: ['Ciclismo', '🚴'], gym: ['Força', '💪'], race: ['Prova', '🏔️'], other: ['Outro', '⏱️'] };
 const MES = 'jan fev mar abr mai jun jul ago set out nov dez'.split(' ');
 const DAY = 864e5, reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;

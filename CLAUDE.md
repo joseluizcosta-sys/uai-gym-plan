@@ -211,7 +211,7 @@ Suor = antes − depois + bebido (sem duração, a pedido). Teste do suor: relat
 
 `INI` em `painel.js` é o corte. O histórico de 2026 em `athlete_data.json` só serve de referência (fadiga, esforço, ritmo
 esperado): não apagar nem usar `--full` antes de abril. Planejado que falta fazer = `TODO` (tracejado), com tempo e carga
-estimados pelo ritmo mediano recente. BR135 entra com 240 km (`RACES`). Rodar `tools/build_athlete_data.py` quando o
+estimados pelo ritmo mediano recente. BR135 entra com 240 km e 60 h (`RACES`; regulamento: 60 h no km 217, 68 h nos 240 km). Rodar `tools/build_athlete_data.py` quando o
 coach publicar treinos.
 
 ## Marcos do medidor 267 VR
