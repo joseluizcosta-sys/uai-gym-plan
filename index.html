@@ -97,7 +97,7 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
 .prova-info .stat-row .sv{text-align:right}
 .nt-sec{margin-top:28px;padding-top:24px;border-top:1px solid var(--border)}
 .nt-mut{font-size:12px;color:var(--muted);line-height:1.5;margin:6px 0 12px}
-.nt-sup{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:12px}
+.nt-sup{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px;margin-top:12px}
 .nt-sup div{display:flex;justify-content:space-between;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;font-size:14px}
 .nt-sup span{color:var(--muted)}.nt-sup small{display:block;font-size:11px;margin-top:2px}.nt-sup b{white-space:nowrap}
 .nt-big{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;font-size:12px;color:var(--muted)}
@@ -832,7 +832,7 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-t
       <div><span>Resveratrol</span><b>1 comprimido</b></div>
       <div><span>NAC</span><b>1 comprimido</b></div>
       <div><span>Ômega 3</span><b>2 cápsulas</b></div>
-      <div><span>Vitamina C</span><b>100 mg</b></div>
+      <div><span>Vitamina C</span><b>1.000 mg</b></div>
       <div><span>Vitamina D</span><b>4.000 UI</b></div>
     </div>
   </section>
@@ -2300,7 +2300,7 @@ if (tb) trailObs.observe(tb);
   upd(); document.addEventListener('visibilitychange',upd);
 })();
 </script>
-<script src="painel.js?v=4"></script>
+<script src="painel.js?v=5"></script>
 <script src="visuals.js?v=22"></script>
 <script src="peso.js?v=3"></script>
 </body>
