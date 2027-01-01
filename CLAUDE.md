@@ -14,7 +14,7 @@ Repo: `joseluizcosta-sys/uai-gym-plan` · published via GitHub Pages (`main`, `.
 
 ## Multi-race context (since Jul/2026)
 
-José now trains toward **5 independent races**, each with its own periodization
+José now trains toward **several independent races**, each with its own periodization
 (not one shared block toward a single goal):
 
 | Race | Date | Distance | D+ |
@@ -24,6 +24,11 @@ José now trains toward **5 independent races**, each with its own periodization
 | Paraty Brazil by UTMB — PTR58 | 19/09/2026 | 58 km | +3.400 m |
 | Brazil135 Ultramarathon (solo) | 07/01/2027 | 217,3 km (135 mi) / 240,6 km (150 mi), GPX 2027* | 5.259 m GPX / 6.832 m prova (217 km)** |
 | Comrades Marathon 2027 (100ª edição, Down Run) | 13/06/2027 | ~87 km | alto impacto excêntrico |
+| Maratona de São Paulo | 04/04/2027 | 42,195 km | ~190 m (não oficial) |
+| UMCC 160K | 15/04/2027 | 161,8 km | 4.373 m |
+| UAI 170K | 09/07/2027 | 170 km | ~3.800 m (ref. 2024) |
+| UAI Reverse 235K | nov/2027, a confirmar | 235 km | 5.007–5.791 m |
+| Brazil135 2028 | jan/2028, a confirmar | 217/240 km | ver edição 2027 |
 
 *Brazil135 distance/elevation come directly from the official 2027 GPX (provided by
 José, downloaded 29/11/2026). His plan targets the 217 km finish. **D+ is

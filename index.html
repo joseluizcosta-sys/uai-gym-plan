@@ -92,6 +92,9 @@ body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,san
 .prova-card .pc-date{color:var(--accent);font-size:12px;font-weight:700;margin-bottom:12px}
 .prova-card .pc-stats{display:flex;gap:14px;font-size:12px;color:var(--muted)}
 .prova-card .pc-stats b{color:var(--text);display:block;font-size:14px}
+.prova-card .pc-insc{margin-top:12px;padding-top:10px;border-top:1px solid var(--border);font-size:12px;font-weight:700}
+.prova-info .stat-row{gap:12px}
+.prova-info .stat-row .sv{text-align:right}
 .prova-back{background:none;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;margin-bottom:20px}
 .prova-back:hover{border-color:var(--accent);color:var(--accent)}
 .ph{font-size:20px;font-weight:900;margin-bottom:4px;display:flex;align-items:center;gap:10px}
@@ -1594,8 +1597,8 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-t
 </div>
 
 <div class="page" id="p-provas">
-  <div class="ph">🏅 Provas — Calendário 2026/27</div>
-  <p class="ps">2 provas no horizonte. Clique em uma prova para ver o detalhe completo.</p>
+  <div class="ph">🏅 Provas — Calendário 2027/28</div>
+  <p class="ps">7 provas no horizonte. Clique em uma prova para ver o detalhe completo.</p>
 
   <div class="provas-list" id="provas-list-view">
     <div class="prova-card" onclick="showProva('br135')">
@@ -1607,6 +1610,26 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-t
         <div><b>60h</b>Corte</div>
       </div>
     </div>
+    <div class="prova-card" onclick="showProva('sp42')">
+      <div class="pc-name">🏙️ Maratona de São Paulo</div>
+      <div class="pc-date">04 Abr 2027</div>
+      <div class="pc-stats">
+        <div><b>42,2 km</b>Distância</div>
+        <div><b>~190 m*</b>D+</div>
+        <div><b>6h</b>Corte</div>
+      </div>
+      <div class="pc-insc">📝 Inscrição até 10 Mar 2027</div>
+    </div>
+    <div class="prova-card" onclick="showProva('umcc')">
+      <div class="pc-name">⛪ UMCC 160K</div>
+      <div class="pc-date">15 Abr 2027</div>
+      <div class="pc-stats">
+        <div><b>161,8 km</b>Distância</div>
+        <div><b>4.373 m</b>D+</div>
+        <div><b>36h</b>Corte</div>
+      </div>
+      <div class="pc-insc">📝 Inscrição até 01 Mar 2027</div>
+    </div>
     <div class="prova-card" onclick="showProva('comrades')">
       <div class="pc-name">🇿🇦 Comrades Marathon</div>
       <div class="pc-date">13 Jun 2027</div>
@@ -1615,6 +1638,36 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-t
         <div><b>Down Run</b>Formato</div>
         <div><b>12h</b>Corte</div>
       </div>
+    </div>
+    <div class="prova-card" onclick="showProva('uai170')">
+      <div class="pc-name">👼 UAI 170K</div>
+      <div class="pc-date">09 Jul 2027</div>
+      <div class="pc-stats">
+        <div><b>170 km</b>Distância</div>
+        <div><b>~3.800 m*</b>D+</div>
+        <div><b>48h</b>Corte</div>
+      </div>
+      <div class="pc-insc">📝 Inscrição: sem data final publicada</div>
+    </div>
+    <div class="prova-card" onclick="showProva('uairev')">
+      <div class="pc-name">🔄 UAI Reverse 235K</div>
+      <div class="pc-date">Nov 2027 · data a confirmar</div>
+      <div class="pc-stats">
+        <div><b>235 km</b>Distância</div>
+        <div><b>5.007–5.791 m*</b>D+</div>
+        <div><b>60h</b>Corte</div>
+      </div>
+      <div class="pc-insc">📝 Inscrição 2027: não abriu</div>
+    </div>
+    <div class="prova-card" onclick="showProva('br2028')">
+      <div class="pc-name">🏔️ Brazil135 2028</div>
+      <div class="pc-date">Jan 2028 · data a confirmar</div>
+      <div class="pc-stats">
+        <div><b>217 / 240 km</b>Distância</div>
+        <div><b>~5.3-6.800m*</b>D+</div>
+        <div><b>60h / 68h</b>Corte</div>
+      </div>
+      <div class="pc-insc">📝 Inscrição 2028: não abriu</div>
     </div>
   </div>
 
@@ -1762,6 +1815,193 @@ footer{text-align:center;padding:24px;color:var(--muted);font-size:11px;border-t
   </div>
 
   <p style="font-size:11px;color:var(--muted)">*D+ do GPX 2027 com média móvel de 21 pontos, para reduzir ruído. "Prova" é o D+ acumulado da tabela de ritmo publicada pela organização. Os dois métodos divergem.</p>
+</div>
+
+<div class="prova-detail prova-info" id="pd-sp42">
+  <button class="prova-back" onclick="showProvasList()">← Voltar para Provas</button>
+  <div class="ph">🏙️ 31ª Maratona Internacional de São Paulo</div>
+  <p class="ps">Ibirapuera, São Paulo (SP) · 42,195 km · Domingo 04 Abr 2027 · <a href="https://www.yescom.com.br/maratonasp/2027/index.asp" target="_blank" rel="noopener" style="color:var(--accent)">página oficial ↗</a></p>
+
+  <div class="profile-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-bottom:28px">
+    <div class="info-box" style="border-color:rgba(245,166,35,.4)">
+      <h3>🏁 Evento</h3>
+      <div class="stat-row"><span class="sl">Data</span><span class="sv">04 Abr 2027 (dom)</span></div>
+      <div class="stat-row"><span class="sl">Largada</span><span class="sv">Obelisco do Ibirapuera · ondas a partir de 05:45</span></div>
+      <div class="stat-row"><span class="sl">Chegada</span><span class="sv">Obelisco do Ibirapuera</span></div>
+      <div class="stat-row"><span class="sl">Kit</span><span class="sv">Não há entrega no dia da prova</span></div>
+    </div>
+    <div class="info-box" style="border-color:rgba(79,156,249,.4)">
+      <h3>📏 Distância &amp; Altimetria</h3>
+      <div class="stat-row"><span class="sl">Distância</span><span class="sv">42,195 km</span></div>
+      <div class="stat-row"><span class="sl">D+</span><span class="sv">~190 m*</span></div>
+      <div class="stat-row"><span class="sl">Superfície</span><span class="sv">Asfalto</span></div>
+    </div>
+    <div class="info-box" style="border-color:rgba(62,207,142,.4)">
+      <h3>📝 Inscrição</h3>
+      <div class="stat-row"><span class="sl">Data limite</span><span class="sv">10 Mar 2027</span></div>
+      <div class="stat-row"><span class="sl">Situação</span><span class="sv">Abertas · 4º lote</span></div>
+      <div class="stat-row"><span class="sl">Valor</span><span class="sv">R$ 302,40 básica · R$ 784,00 premium</span></div>
+      <div class="stat-row"><span class="sl">Atenção</span><span class="sv">Fecha antes se esgotar</span></div>
+    </div>
+    <div class="info-box" style="border-color:rgba(224,92,92,.4)">
+      <h3>⏱️ Limite de Tempo</h3>
+      <div class="stat-row"><span class="sl">Corte final</span><span class="sv">6 horas</span></div>
+      <div class="stat-row"><span class="sl">Corte km 23,2</span><span class="sv">09:38</span></div>
+      <div class="stat-row"><span class="sl">Corte km 33,8</span><span class="sv">11:10</span></div>
+    </div>
+  </div>
+
+  <p style="font-size:11px;color:var(--muted)">*A organização não informa o D+ em número. Os ~190 m são do site Finishers (189 m), fonte não oficial. Datas, valores e cortes: regulamento oficial atualizado em 05/11/2026. Consulta em 01/01/2027.</p>
+</div>
+
+<div class="prova-detail prova-info" id="pd-umcc">
+  <button class="prova-back" onclick="showProvasList()">← Voltar para Provas</button>
+  <div class="ph">⛪ UMCC 160K — Ultramaratona Caminhos de Caravaggio</div>
+  <p class="ps">Farroupilha (RS) · Serra Gaúcha · Quinta 15 Abr 2027 · <a href="https://www.gringosevensports.com.br/ultramaratona-caminhos-de-caravaggio/" target="_blank" rel="noopener" style="color:var(--accent)">página oficial ↗</a></p>
+
+  <div class="profile-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-bottom:28px">
+    <div class="info-box" style="border-color:rgba(245,166,35,.4)">
+      <h3>🏁 Evento</h3>
+      <div class="stat-row"><span class="sl">Data</span><span class="sv">15 Abr 2027 (qui)</span></div>
+      <div class="stat-row"><span class="sl">Largada</span><span class="sv">Santuário de Caravaggio · 12:00</span></div>
+      <div class="stat-row"><span class="sl">Chegada</span><span class="sv">Santuário de Caravaggio</span></div>
+      <div class="stat-row"><span class="sl">Atestado médico</span><span class="sv">Obrigatório · até 180 dias antes</span></div>
+    </div>
+    <div class="info-box" style="border-color:rgba(79,156,249,.4)">
+      <h3>📏 Distância &amp; Altimetria</h3>
+      <div class="stat-row"><span class="sl">Distância aferida</span><span class="sv">161,8 km</span></div>
+      <div class="stat-row"><span class="sl">D+ / D−</span><span class="sv">4.373 m / 4.373 m*</span></div>
+      <div class="stat-row"><span class="sl">Formato</span><span class="sv">Circular</span></div>
+    </div>
+    <div class="info-box" style="border-color:rgba(62,207,142,.4)">
+      <h3>📝 Inscrição</h3>
+      <div class="stat-row"><span class="sl">Data limite</span><span class="sv">01 Mar 2027</span></div>
+      <div class="stat-row"><span class="sl">Situação</span><span class="sv">Abertas · 3º lote</span></div>
+      <div class="stat-row"><span class="sl">Valor</span><span class="sv">R$ 1.580 · R$ 1.660 a partir de 01 Fev</span></div>
+      <div class="stat-row"><span class="sl">Vagas</span><span class="sv">100 · fecha antes se esgotar</span></div>
+    </div>
+    <div class="info-box" style="border-color:rgba(224,92,92,.4)">
+      <h3>⏱️ Limite de Tempo</h3>
+      <div class="stat-row"><span class="sl">Corte final</span><span class="sv">36 horas</span></div>
+      <div class="stat-row"><span class="sl">PC2 Santa Cruz (km 56)</span><span class="sv">12 h</span></div>
+      <div class="stat-row"><span class="sl">PC4 Bin (km 104)</span><span class="sv">21 h</span></div>
+    </div>
+  </div>
+
+  <p style="font-size:11px;color:var(--muted)">*D+ do regulamento oficial. A página da prova mostra 4.674 m. Valores de referência do regulamento; a taxa aparece no pagamento. Consulta em 01/01/2027.</p>
+</div>
+
+<div class="prova-detail prova-info" id="pd-uai170">
+  <button class="prova-back" onclick="showProvasList()">← Voltar para Provas</button>
+  <div class="ph">👼 UAI 170K — Ultramaratona dos Anjos Internacional</div>
+  <p class="ps">Alagoa → Passa Quatro (MG) · Serra da Mantiqueira · Sexta 09 Jul 2027 · <a href="https://www.ultrarunnereventos.com.br/prova/uai-ultra-dos-anjos" target="_blank" rel="noopener" style="color:var(--accent)">página oficial ↗</a></p>
+
+  <div class="profile-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-bottom:28px">
+    <div class="info-box" style="border-color:rgba(245,166,35,.4)">
+      <h3>🏁 Evento</h3>
+      <div class="stat-row"><span class="sl">Data</span><span class="sv">09 Jul 2027 (sex)</span></div>
+      <div class="stat-row"><span class="sl">Largada</span><span class="sv">Alagoa, MG · 20:00</span></div>
+      <div class="stat-row"><span class="sl">Chegada</span><span class="sv">Passa Quatro, MG</span></div>
+      <div class="stat-row"><span class="sl">Kit</span><span class="sv">Passa Quatro · até sex 16:00</span></div>
+    </div>
+    <div class="info-box" style="border-color:rgba(79,156,249,.4)">
+      <h3>📏 Distância &amp; Altimetria</h3>
+      <div class="stat-row"><span class="sl">Distância</span><span class="sv">170 km</span></div>
+      <div class="stat-row"><span class="sl">D+</span><span class="sv">~3.800 m*</span></div>
+      <div class="stat-row"><span class="sl">Percurso</span><span class="sv">Estrada de terra e montanha</span></div>
+    </div>
+    <div class="info-box" style="border-color:rgba(62,207,142,.4)">
+      <h3>📝 Inscrição</h3>
+      <div class="stat-row"><span class="sl">Data limite</span><span class="sv">Não publicada</span></div>
+      <div class="stat-row"><span class="sl">Situação</span><span class="sv">Abertas · último lote</span></div>
+      <div class="stat-row"><span class="sl">Valor</span><span class="sv">R$ 1.590 + taxa</span></div>
+      <div class="stat-row"><span class="sl">Vagas</span><span class="sv">100 atletas</span></div>
+    </div>
+    <div class="info-box" style="border-color:rgba(224,92,92,.4)">
+      <h3>⏱️ Limite de Tempo</h3>
+      <div class="stat-row"><span class="sl">Corte final</span><span class="sv">48 horas</span></div>
+      <div class="stat-row"><span class="sl">Aiuruoca (km 30)</span><span class="sv">Sáb 08:00</span></div>
+      <div class="stat-row"><span class="sl">Baependi (km 70)</span><span class="sv">Sáb 19:00</span></div>
+      <div class="stat-row"><span class="sl">São Lourenço (km 115)</span><span class="sv">Dom 07:00</span></div>
+      <div class="stat-row"><span class="sl">Virgínia (km 136)</span><span class="sv">Dom 14:00</span></div>
+    </div>
+  </div>
+
+  <p style="font-size:11px;color:var(--muted)">*A organização não publica o D+ do 170K de 2027. Referência: 3.785 m na edição de 2024, pelo UTMB Index. O portal de inscrição diz apenas "até o encerramento", sem data. Consulta em 01/01/2027.</p>
+</div>
+
+<div class="prova-detail prova-info" id="pd-uairev">
+  <button class="prova-back" onclick="showProvasList()">← Voltar para Provas</button>
+  <div class="ph">🔄 UAI Reverse 235K — percurso completo</div>
+  <p class="ps">São Lourenço (MG) · Serra da Mantiqueira · Novembro de 2027, data a confirmar · <a href="https://www.ultrarunnereventos.com.br/prova/uai-reverse" target="_blank" rel="noopener" style="color:var(--accent)">página oficial ↗</a></p>
+
+  <div class="profile-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-bottom:28px">
+    <div class="info-box" style="border-color:rgba(245,166,35,.4)">
+      <h3>🏁 Evento</h3>
+      <div class="stat-row"><span class="sl">Data</span><span class="sv">A confirmar</span></div>
+      <div class="stat-row"><span class="sl">Edição 2026</span><span class="sv">20 a 22 Nov 2026</span></div>
+      <div class="stat-row"><span class="sl">Largada</span><span class="sv">São Lourenço, MG · 08:00 (2026)</span></div>
+      <div class="stat-row"><span class="sl">Chegada</span><span class="sv">São Lourenço, MG</span></div>
+    </div>
+    <div class="info-box" style="border-color:rgba(79,156,249,.4)">
+      <h3>📏 Distância &amp; Altimetria</h3>
+      <div class="stat-row"><span class="sl">Distância</span><span class="sv">235 km</span></div>
+      <div class="stat-row"><span class="sl">D+ regulamento 2026</span><span class="sv">5.791 m</span></div>
+      <div class="stat-row"><span class="sl">D+ página da prova</span><span class="sv">5.007 m</span></div>
+      <div class="stat-row"><span class="sl">Ponto mais alto</span><span class="sv">1.882 m</span></div>
+    </div>
+    <div class="info-box" style="border-color:rgba(62,207,142,.4)">
+      <h3>📝 Inscrição</h3>
+      <div class="stat-row"><span class="sl">Data limite</span><span class="sv">Não publicada</span></div>
+      <div class="stat-row"><span class="sl">Situação</span><span class="sv">Edição 2027 ainda não abriu</span></div>
+      <div class="stat-row"><span class="sl">Referência 2026</span><span class="sv">26 Mar a 10 Nov</span></div>
+      <div class="stat-row"><span class="sl">Valor em 2026</span><span class="sv">R$ 1.390 a R$ 1.840</span></div>
+    </div>
+    <div class="info-box" style="border-color:rgba(224,92,92,.4)">
+      <h3>⏱️ Limite de Tempo</h3>
+      <div class="stat-row"><span class="sl">Corte final</span><span class="sv">60 horas (2026)</span></div>
+      <div class="stat-row"><span class="sl">Atestado médico</span><span class="sv">Obrigatório (2026)</span></div>
+    </div>
+  </div>
+
+  <p style="font-size:11px;color:var(--muted)">*As duas altimetrias são da organização, por métodos diferentes. A edição 2027 ainda não está no calendário oficial: horários, cortes e valores são os de 2026. Consulta em 01/01/2027.</p>
+</div>
+
+<div class="prova-detail prova-info" id="pd-br2028">
+  <button class="prova-back" onclick="showProvasList()">← Voltar para Provas</button>
+  <div class="ph">🏔️ Brazil135 Ultramarathon 2028</div>
+  <p class="ps">São João da Boa Vista (SP) → Paraisópolis (MG) · Janeiro de 2028, data a confirmar · <a href="https://www.brazil135.net/" target="_blank" rel="noopener" style="color:var(--accent)">página oficial ↗</a></p>
+
+  <div class="profile-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));margin-bottom:28px">
+    <div class="info-box" style="border-color:rgba(245,166,35,.4)">
+      <h3>🏁 Evento</h3>
+      <div class="stat-row"><span class="sl">Data</span><span class="sv">A confirmar</span></div>
+      <div class="stat-row"><span class="sl">Edição 2027</span><span class="sv">07 Jan 2027 (qui)</span></div>
+      <div class="stat-row"><span class="sl">Percurso</span><span class="sv">Caminho da Fé</span></div>
+      <div class="stat-row"><span class="sl">Acesso</span><span class="sv">Inscrição, avaliação e convite</span></div>
+    </div>
+    <div class="info-box" style="border-color:rgba(79,156,249,.4)">
+      <h3>📏 Distância &amp; Altimetria</h3>
+      <div class="stat-row"><span class="sl">135 milhas</span><span class="sv">217,3 km</span></div>
+      <div class="stat-row"><span class="sl">150 milhas</span><span class="sv">240,6 km</span></div>
+      <div class="stat-row"><span class="sl">D+ até 217 km*</span><span class="sv">5.259 m GPX · 6.832 m prova</span></div>
+      <div class="stat-row"><span class="sl">D+ até 240 km*</span><span class="sv">5.694 m GPX · 7.443 m prova</span></div>
+    </div>
+    <div class="info-box" style="border-color:rgba(62,207,142,.4)">
+      <h3>📝 Inscrição</h3>
+      <div class="stat-row"><span class="sl">Data limite</span><span class="sv">Não publicada</span></div>
+      <div class="stat-row"><span class="sl">Situação</span><span class="sv">Edição 2028 ainda não abriu</span></div>
+      <div class="stat-row"><span class="sl">Referência 2027</span><span class="sv">01 Abr a 30 Jun 2026</span></div>
+      <div class="stat-row"><span class="sl">Lista de espera 2027</span><span class="sv">01 a 31 Jul 2026</span></div>
+    </div>
+    <div class="info-box" style="border-color:rgba(224,92,92,.4)">
+      <h3>⏱️ Limite de Tempo</h3>
+      <div class="stat-row"><span class="sl">217 km</span><span class="sv">60 horas (2027)</span></div>
+      <div class="stat-row"><span class="sl">240 km</span><span class="sv">68 horas (2027)</span></div>
+    </div>
+  </div>
+
+  <p style="font-size:11px;color:var(--muted)">*Distâncias, altimetria, limites e prazos são os da edição 2027. Se o calendário se repetir, as inscrições para 2028 abrem em 01 Abr 2027 e fecham em 30 Jun 2027. Confirmar no site oficial. Consulta em 01/01/2027.</p>
 </div>
 
 <div class="prova-detail" id="pd-comrades">
