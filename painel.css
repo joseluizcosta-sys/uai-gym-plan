@@ -130,7 +130,8 @@ dialog.pn-dlg::backdrop{background:rgba(5,6,8,.72);backdrop-filter:blur(4px)}
 .pn-e1{margin-top:12px;padding-top:8px;border-top:1px solid var(--border)}.pn-e1 .pn-est{margin-top:4px}
 .pn-est{margin-top:10px;color:var(--text);font-size:13px;line-height:1.5}.pn-est a{color:var(--accent)}
 .pn-est .i{font-size:11px;border:1px solid var(--border);border-radius:10px;padding:1px 8px;margin-right:4px;white-space:nowrap}
-.pn-tempo{font-size:11px;color:var(--muted);white-space:nowrap}
+.pn-tempo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:220px;padding-bottom:6px;margin-bottom:2px;border-bottom:1px solid var(--border);font-size:10px;line-height:1.35;color:var(--muted);text-align:center}
+.pn-tempo span,.pn-tempo b{display:block}.pn-tempo b{font-size:12px;color:var(--text)}.pn-tempo .i{font-size:13px}.pn-tempo .mol{color:#6fb1ff;font-weight:700}
 .pn-wide{grid-column:1/-1}
 .pn-rota td{font-size:13px;vertical-align:top}.pn-rota td .pn-mut{font-size:11px}
 .pn-acoes ol{list-style:none;margin:10px 0 0;padding:0}

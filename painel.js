@@ -426,12 +426,11 @@ async function buscaClima(L) {
 const ceu = c => c >= 95 ? ['⛈️', 'trovoada'] : c >= 80 && c <= 82 ? ['🌧️', 'pancadas'] : c >= 71 && c <= 86 ? ['🌨️', 'neve'] : c >= 61 ? ['🌧️', 'chuva'] : c >= 51 ? ['🌦️', 'garoa'] : c >= 45 ? ['🌫️', 'nevoeiro'] : c === 3 ? ['☁️', 'nublado'] : c ? ['⛅', 'sol e nuvens'] : ['☀️', 'céu limpo'];
 const hk = (d, x) => { const n = Math.floor(x + .5); return iso(add(D(d), Math.floor(n / 24))) + 'T' + String(n % 24).padStart(2, '0'); };   // dia + horas → chave
 const naHora = (w, d, x) => { const v = w && w[hk(d, x)]; return v && v.t != null ? v : null; };
-function diaClima(k) { // São Paulo das 5 h às 21 h; dias de prova ficam sem previsão aqui
+function diaClima(k) { // São Paulo às 6, 10, 14 e 18 h; dias de prova ficam sem previsão aqui
   if (!CLIMA || k < today || RACES.some(r => raceDays(r).some(x => x.d === k))) return null;
-  const v = Array.from({ length: 17 }, (_, j) => naHora(CLIMA.sp, k, j + 5)).filter(Boolean);
+  const v = [6, 10, 14, 18].map(x => [x, naHora(CLIMA.sp, k, x)]).filter(x => x[1]);
   if (!v.length) return null;
-  const T = v.map(x => x.t), pr = Math.max(...v.map(x => x.p || 0)), pior = Math.max(...v.map(x => x.c));
-  return h('div', { class: 'pn-tempo', ...hovp(`São Paulo · ${dm(k)}`, [6, 9, 12, 15, 18].map(x => [x, naHora(CLIMA.sp, k, x)]).filter(x => x[1]).map(([x, y]) => [`${x} h: ${nf(y.t)} °C`, `${ceu(y.c)[1]} · chuva ${nf(y.p || 0)}%`])) }, `${ceu(pior)[0]} ${nf(Math.min(...T))}–${nf(Math.max(...T))} °C · ${nf(pr)}%`);
+  return h('div', { class: 'pn-tempo', ...hovp(`São Paulo · ${dm(k)}`, v.map(([x, y]) => [`${x} h: ${nf(y.t)} °C`, `${ceu(y.c)[1]} · chuva ${nf(y.p || 0)}%`])) }, v.map(([x, y]) => h('div', {}, h('span', {}, x + 'h'), h('span', { class: 'i' }, ceu(y.c)[0]), h('b', {}, nf(y.t) + '°'), h('span', { class: y.p >= 50 ? 'mol' : '' }, nf(y.p || 0) + '%'))));
 }
 // semana do plano: o que o coach marcou e o que foi feito
 function fase(m) {
