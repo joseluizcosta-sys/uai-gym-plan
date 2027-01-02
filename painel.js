@@ -7,9 +7,9 @@ if (!page) return;
 // O Painel mostra de INI em diante. O histórico anterior só serve de referência (fadiga, esforço, ritmo esperado).
 const INI = '2027-01-01';
 // km e h: estimativa da prova enquanto não há registro (BR135: 240 km e o limite de 60 h, a pedido do José)
-const RACES = [{ d: '2027-01-07', n: 'Brazil 135 Solo', rest: 14, taper: 3, km: 240, h: 60, start: 8,
+const RACES = [{ d: '2027-01-07', n: 'Brazil 135 Solo', pd: 'br135', rest: 14, taper: 3, km: 240, h: 60, start: 8,
   // pontos do KML oficial 2027: [nome, km, lat, lon, altitude, horas desde a largada no plano]
-  loc: [['São João da Boa Vista', 0, -21.965, -46.8, 737, 0], ['Águas da Prata', 18.5, -21.935, -46.716, 825, 3], ['Pico do Gavião', 36.2, -22.016, -46.626, 1638, 6.7], ['Andradas', 57, -22.069, -46.571, 896, 9.6], ['Barra', 77.4, -22.183, -46.495, 922, 12.85], ['Ouro Fino', 99.3, -22.277, -46.373, 862, 16.4], ['Inconfidentes', 110.9, -22.309, -46.306, 857, 18.2], ['Borda da Mata', 128.8, -22.274, -46.166, 894, 22], ['Tocos do Moji', 145.4, -22.371, -46.097, 1027, 25], ['Estiva', 166.1, -22.462, -46.019, 906, 28.9], ['Consolação', 185.1, -22.553, -45.925, 1023, 32.45], ['Paraisópolis (217 km)', 217.3, -22.554, -45.781, 929, 38.4], ['Paraisópolis (240 km)', 240.6, -22.554, -45.78, 928, 43.5]] }, { d: '2027-06-13', n: 'Comrades Marathon', rest: 14, loc: [['Pietermaritzburg', null, -29.6, 30.38, 650], ['Durban', null, -29.86, 31.03, 10]] }];
+  loc: [['São João da Boa Vista', 0, -21.965, -46.8, 737, 0], ['Águas da Prata', 18.5, -21.935, -46.716, 825, 3], ['Pico do Gavião', 36.2, -22.016, -46.626, 1638, 6.7], ['Andradas', 57, -22.069, -46.571, 896, 9.6], ['Barra', 77.4, -22.183, -46.495, 922, 12.85], ['Ouro Fino', 99.3, -22.277, -46.373, 862, 16.4], ['Inconfidentes', 110.9, -22.309, -46.306, 857, 18.2], ['Borda da Mata', 128.8, -22.274, -46.166, 894, 22], ['Tocos do Moji', 145.4, -22.371, -46.097, 1027, 25], ['Estiva', 166.1, -22.462, -46.019, 906, 28.9], ['Consolação', 185.1, -22.553, -45.925, 1023, 32.45], ['Paraisópolis (217 km)', 217.3, -22.554, -45.781, 929, 38.4], ['Paraisópolis (240 km)', 240.6, -22.554, -45.78, 928, 43.5]] }, { d: '2027-06-13', n: 'Comrades Marathon', pd: 'comrades', rest: 14, loc: [['Pietermaritzburg', null, -29.6, 30.38, 650], ['Durban', null, -29.86, 31.03, 10]] }];
 // rest: dias de recuperação; taper: semanas antes da prova (só quando o coach definir)
 const SPORT = { run: ['Corrida', '🏃'], swim: ['Natação', '🏊'], walk: ['Caminhada', '🚶'], bike: ['Ciclismo', '🚴'], gym: ['Força', '💪'], race: ['Prova', '🏔️'], other: ['Outro', '⏱️'] };
 const MES = 'jan fev mar abr mai jun jul ago set out nov dez'.split(' ');
@@ -412,32 +412,26 @@ function overview() {
         h('div', { class: 'pn-fat' }, h('div', { class: 'pn-body' }, b3.el, rng, h('div', { class: 'pn-leg', style: 'justify-content:center' }, [[.1, 'Descansado'], [.5, 'Recuperando'], [1, 'Fatigado']].map(x => h('span', {}, dot(fcol(x[0])), x[1])))), h('div', {}, list, info)))));
 }
 
-// ── previsão do tempo (Open-Meteo, sem chave): São Paulo para os treinos, percurso para a prova ──
+// ── previsão do tempo (Open-Meteo, sem chave): São Paulo no Painel; local da prova só na aba Provas ──
 let CLIMA = null;
 const SP = ['São Paulo', null, -23.55, -46.63, 760], TREINO_H = [6, 8, 10];   // 6 h: largada mais comum dos treinos
-const provaPerto = () => RACES.find(r => { const x = (D(r.d) - D(today)) / DAY; return r.loc && x <= 15 && x > -raceDays(r).length; });
-async function buscaClima() {
-  const r = provaPerto(), L = [SP].concat(r ? r.loc : []), c = new AbortController(), tm = setTimeout(() => c.abort(), 12000);
+async function buscaClima(L) {
+  const c = new AbortController(), tm = setTimeout(() => c.abort(), 12000);
   try {
     const q = await fetch('https://api.open-meteo.com/v1/forecast?latitude=' + L.map(x => x[2]) + '&longitude=' + L.map(x => x[3]) + '&elevation=' + L.map(x => x[4]) + '&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code&timezone=auto&forecast_days=16', { signal: c.signal });
     if (!q.ok) throw Error('clima ' + q.status);
-    const W = [].concat(await q.json()).map(w => { const o = {}; w.hourly.time.forEach((t, i) => { o[t.slice(0, 13)] = { t: w.hourly.temperature_2m[i], s: w.hourly.apparent_temperature[i], p: w.hourly.precipitation_probability[i], c: w.hourly.weather_code[i] }; }); return o; });
-    return { sp: W[0], r, p: W.slice(1) };
+    return [].concat(await q.json()).map(w => { const o = {}; w.hourly.time.forEach((t, i) => { o[t.slice(0, 13)] = { t: w.hourly.temperature_2m[i], s: w.hourly.apparent_temperature[i], p: w.hourly.precipitation_probability[i], c: w.hourly.weather_code[i] }; }); return o; });
   } finally { clearTimeout(tm); }
 }
 const ceu = c => c >= 95 ? ['⛈️', 'trovoada'] : c >= 80 && c <= 82 ? ['🌧️', 'pancadas'] : c >= 71 && c <= 86 ? ['🌨️', 'neve'] : c >= 61 ? ['🌧️', 'chuva'] : c >= 51 ? ['🌦️', 'garoa'] : c >= 45 ? ['🌫️', 'nevoeiro'] : c === 3 ? ['☁️', 'nublado'] : c ? ['⛅', 'sol e nuvens'] : ['☀️', 'céu limpo'];
 const hk = (d, x) => { const n = Math.floor(x + .5); return iso(add(D(d), Math.floor(n / 24))) + 'T' + String(n % 24).padStart(2, '0'); };   // dia + horas → chave
 const naHora = (w, d, x) => { const v = w && w[hk(d, x)]; return v && v.t != null ? v : null; };
-function diaClima(k) { // resumo de um dia: percurso se for dia de prova, senão São Paulo das 5 h às 21 h
-  if (!CLIMA || k < today) return null;
-  const r = CLIMA.r, dp = r && raceDays(r).some(x => x.d === k); let v, nome = 'São Paulo';
-  if (dp) {
-    nome = 'No percurso'; const i0 = Math.round((D(k) - D(r.d)) / DAY) * 24;
-    v = CLIMA.p.flatMap((w, i) => { const km = r.loc[i][1]; if (km == null) return Array.from({ length: 17 }, (_, j) => naHora(w, k, j + 5)); return [r.start + r.loc[i][5], r.start + km * r.h / r.km].filter(x => x >= i0 && x < i0 + 24).map(x => naHora(w, r.d, x)); }).filter(Boolean);
-  } else v = Array.from({ length: 17 }, (_, j) => naHora(CLIMA.sp, k, j + 5)).filter(Boolean);
+function diaClima(k) { // São Paulo das 5 h às 21 h; dias de prova ficam sem previsão aqui
+  if (!CLIMA || k < today || RACES.some(r => raceDays(r).some(x => x.d === k))) return null;
+  const v = Array.from({ length: 17 }, (_, j) => naHora(CLIMA.sp, k, j + 5)).filter(Boolean);
   if (!v.length) return null;
   const T = v.map(x => x.t), pr = Math.max(...v.map(x => x.p || 0)), pior = Math.max(...v.map(x => x.c));
-  return h('div', { class: 'pn-tempo', ...hovp(`${nome} · ${dm(k)}`, dp ? [[`${nf(Math.min(...T))} a ${nf(Math.max(...T))} °C`, 'nos pontos do dia'], [nf(pr) + '%', 'maior chance de chuva'], [ceu(pior)[1], 'pior condição']] : [6, 9, 12, 15, 18].map(x => [x, naHora(CLIMA.sp, k, x)]).filter(x => x[1]).map(([x, y]) => [`${x} h: ${nf(y.t)} °C`, `${ceu(y.c)[1]} · chuva ${nf(y.p || 0)}%`])) }, `${ceu(pior)[0]} ${nf(Math.min(...T))}–${nf(Math.max(...T))} °C · ${nf(pr)}%`);
+  return h('div', { class: 'pn-tempo', ...hovp(`São Paulo · ${dm(k)}`, [6, 9, 12, 15, 18].map(x => [x, naHora(CLIMA.sp, k, x)]).filter(x => x[1]).map(([x, y]) => [`${x} h: ${nf(y.t)} °C`, `${ceu(y.c)[1]} · chuva ${nf(y.p || 0)}%`])) }, `${ceu(pior)[0]} ${nf(Math.min(...T))}–${nf(Math.max(...T))} °C · ${nf(pr)}%`);
 }
 // semana do plano: o que o coach marcou e o que foi feito
 function fase(m) {
@@ -613,7 +607,7 @@ function sources() {
 }
 
 // ── insights: fatos calculados aqui, estudos de studies.json (conferidos no PubMed) ──
-let FB = null, ST = null;
+let FB = null, ST = null, insAberto = false;
 const DOR = ['panturrilha', 'joelho', 'pe', 'costas', 'coxa', 'dor'];
 function insights() {
   const med1 = l => { const v = l.filter(x => x != null); return v.length ? sum(v, x => x) / v.length : null; };
@@ -626,7 +620,7 @@ function insights() {
   const dif = (v, b) => { const p = (v / b - 1) * 100; return Math.abs(p) < 3 ? 'igual à' : `${nf(Math.abs(p))}% ${p > 0 ? 'acima da' : 'abaixo da'}`; };
   const tr = (FB && FB.treinos || []).slice().sort((a, b) => a.d < b.d ? -1 : 1), trW = tr.filter(x => x.d >= w.a && x.d <= w.b), rec = tr.slice(-5);
   const sobe = x => { const q = (x.resistencia || []).join(' ').match(/subiu ([\d,]+) bpm por hora/); return q ? +q[1].replace(',', '.') : null; };
-  const ant = [], prox = [];
+  const ant = [], prox = [], acoes = [];   // acoes: [prioridade, ícone, o que fazer, por quê]
   const est = k => ((ST && ST.temas[k]) || []).map(e => h('div', { class: 'pn-est' }, h('div', {}, h('b', { class: 'i' }, e.idade), ' ' + e.achado), h('div', { class: 'pn-mut' }, h('a', { href: 'https://doi.org/' + e.doi, target: '_blank', rel: 'noopener' }, e.ref), ` · ${e.amostra}. ${e.limite}`)));
   const bloco = (ic, tt, fatos, temas, acao) => h('div', { class: 'pn-card pn-ins' }, h('h3', {}, ic + ' ' + tt), h('ul', {}, fatos.filter(Boolean).map(f => h('li', {}, f))),
     acao && h('p', { class: 'ac' }, acao), ...(l => [l[0] && h('div', { class: 'pn-e1' }, h('div', { class: 'pn-mut' }, '📚 O que dizem os estudos'), l[0]), l.length > 1 && h('details', {}, h('summary', {}, l.length > 2 ? `Mais ${l.length - 1} estudos` : 'Mais um estudo'), l.slice(1))])(temas.flatMap(est)));
@@ -661,6 +655,8 @@ function insights() {
   const nome = k => (FB && FB.temas[k] || k).toLowerCase(), dorW = {}, dorR = {};
   trW.forEach(x => new Set(x.notas.map(n => n.tema).filter(k => DOR.includes(k))).forEach(k => { dorW[k] = (dorW[k] || 0) + 1; }));
   rec.forEach(x => new Set(x.notas.map(n => n.tema).filter(k => DOR.includes(k))).forEach(k => { (dorR[k] = dorR[k] || []).push(x.d); }));
+  const kr = Object.keys(dorR).filter(k => dorR[k].length >= 2 && now - D(dorR[k][dorR[k].length - 1]) < 15 * DAY).sort((a, b) => dorR[b].length - dorR[a].length)[0];
+  if (kr) acoes.push([1, '🦵', `Fale com a Branca e o fisioterapeuta sobre a ${nome(kr)}`, `Você relatou em ${dorR[kr].length} dos últimos ${rec.length} treinos, o último em ${dm(dorR[kr][dorR[kr].length - 1])}.`]);
   const kd = Object.keys(dorW).sort((a, b) => dorW[b] - dorW[a])[0];
   if (kd) ant.push(bloco('🦵', `${FB.temas[kd]}: ${dorW[kd]} de ${trW.length} treinos com relato`, [
     `Nos últimos ${rec.length} treinos com o Running Partner, apareceu em ${dorR[kd] ? dorR[kd].length : 0}` + (dorR[kd] ? `; a última vez em ${dm(dorR[kd][dorR[kd].length - 1])}.` : '.'),
@@ -677,6 +673,7 @@ function insights() {
   }
   if (t.noites >= 2) {
     const pior = w.sono != null && t.sono < w.sono - .3, perto = falta <= 14;
+    if (t.sono < 7 && falta) acoes.push([2, '🌙', perto ? `Durma mais até a ${race.n}` : 'Durma mais nesta semana', `${nf(t.sono, 1)} h por noite desde segunda` + (w.sono != null ? `, contra ${nf(w.sono, 1)} h na semana anterior.` : '.')]);
     prox.push(bloco('🔋', pior ? 'Você chega com menos sono' : 'Como você chega aos próximos treinos', [
       `Desde segunda: ${nf(t.sono, 1)} h por noite` + (w.sono != null ? `, contra ${nf(w.sono, 1)} h na semana anterior.` : '.'),
       [t.hrv != null && `VFC ${nf(t.hrv, 1)} ms`, t.pront != null && `prontidão ${nf(t.pront)}%` + (w.pront != null ? ` (semana anterior: ${nf(w.pront)}%)` : '')].filter(Boolean).join(' e ') + '.',
@@ -685,6 +682,7 @@ function insights() {
   const tq = tr.filter(x => x.temp != null).slice(-3), ape = fu.filter(x => (x.s === 'run' || x.s === 'walk') && (!race || falta > 20 || x.d < race.d) && CLIMA && naHora(CLIMA.sp, x.d, 6)).slice(0, 3);
   if (ape.length) {
     const v0 = TREINO_H.map(x => naHora(CLIMA.sp, ape[0].d, x)), sub = v0[1].t - v0[0].t;
+    if (v0[2].t >= 22 && v0[2].t - v0[0].t >= 3 && v0[0].c < 95) acoes.push([3, '⏰', `${ape[0].d === today ? 'Hoje' : ape[0].d === iso(add(D(today), 1)) ? 'Amanhã' : 'Em ' + dm(ape[0].d)}, comece o treino às 6 h`, `${ape[0].n}: ${nf(v0[0].t)} °C às 6 h, ${nf(v0[2].t)} °C às 10 h.`]);
     prox.push(bloco(ceu(Math.max(...v0.map(x => x.c)))[0], `Previsão para ${dm(ape[0].d)} em São Paulo: ${nf(v0[0].t)} °C às 6 h, ${nf(v0[2].t)} °C às 10 h`, [
       ...ape.map(x => { const v = TREINO_H.map(y => naHora(CLIMA.sp, x.d, y)), n = Math.max(1, Math.ceil(x.min / 60)), j = Array.from({ length: n + 1 }, (_, i) => naHora(CLIMA.sp, x.d, 6 + i)).filter(Boolean); return `${dm(x.d)}, ${x.n}: ` + TREINO_H.map((y, i) => `${y} h ${nf(v[i].t)} °C`).join(', ') + (mx => mx < 10 ? '. Largando às 6 h, chuva improvável durante o treino' : `. Largando às 6 h, chance de chuva de até ${nf(mx)}% durante o treino`)(Math.max(...j.map(y => y.p || 0))) + (j.some(y => y.c >= 95) ? ', com trovoada.' : '.'); }),
       tq.length && `Seus últimos ${tq.length} treinos com temperatura registrada: ${tq.map(x => nf(x.temp) + ' °C').join(', ')}.`], q.length ? [] : ['calor'], sub >= 1.5 ? `Largar às 6 h em vez das 8 h começa o treino com ${nf(sub)} °C a menos.` : null));
@@ -692,34 +690,24 @@ function insights() {
     `Seus últimos ${tq.length} treinos com temperatura registrada: ${tq.map(x => nf(x.temp) + ' °C').join(', ')}.`, (v => v.length ? `Neles, a FC subiu de ${nf(Math.min(...v), 1)} a ${nf(Math.max(...v), 1)} bpm por hora no mesmo esforço.` : null)(tq.map(sobe).filter(x => x != null)), 'A previsão do tempo não está disponível agora.'], [], 'Sair mais cedo e guiar o esforço pela FC, não pelo ritmo, ajuda a comparar os treinos.'));
   if (race && falta <= 21) {
     const pe = fu.filter(x => x.d < race.d && (x.s === 'run' || x.s === 'walk')), km = sum(pe, x => x.km), s1 = t.pe + sum(pe.filter(x => x.d <= t.b), x => x.km);
+    if (falta) acoes.push([4, '📉', 'Não acrescente treinos ao plano', `Faltam ${nf(km)} km a pé até a ${race.n}` + (base.length && w.load > B('load') * 1.03 ? `, e a carga da semana anterior ficou ${nf((w.load / B('load') - 1) * 100)}% acima da média.` : '.')]);
     prox.push(bloco('📉', `Até a ${race.n}: ${nf(km)} km a pé`, [`Esta semana fecha em ${nf(s1)} km a pé se você fizer tudo` + (w.pe ? `, contra ${nf(w.pe)} km na anterior (${nf((s1 / w.pe - 1) * 100)}%).` : '.'), `Na semana da prova: ${nf(sum(pe.filter(x => x.d > t.b), x => x.km))} km antes da largada.`], w.l.length && fase(m0) && fase(m0)[0] === 'Taper' ? [] : ['taper']));
-  }
-  if (CLIMA && CLIMA.r) {
-    const r = CLIMA.r, kmh = r.loc[0][1] != null, ln = r.loc.map((l, i) => ({ l, a: naHora(CLIMA.p[i], r.d, kmh ? r.start + l[5] : 6), b: naHora(CLIMA.p[i], r.d, kmh ? r.start + l[1] * r.h / r.km : 12), ha: kmh ? r.start + l[5] : 6, hb: kmh ? r.start + l[1] * r.h / r.km : 12 })).filter(x => x.a || x.b);
-    const todos = ln.flatMap(x => [x.a && { ...x.a, n: x.l[0] }, x.b && { ...x.b, n: x.l[0] }]).filter(Boolean);
-    if (todos.length) {
-      const o = todos.slice().sort((x, y) => x.t - y.t), fr = o[0], qt = o[o.length - 1], tv = [...new Set(todos.filter(x => x.c >= 95).map(x => x.n))], ch = ln.filter(x => x.a && x.a.p >= 50).length;
-      const hr = (x, d) => { const k = hk(r.d, x); return D(k.slice(0, 10)).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '') + ' ' + +k.slice(11) + ' h'; }, cel = (v, x) => v ? [h('div', {}, `${ceu(v.c)[0]} ${nf(v.t)} °C`), h('div', { class: 'pn-mut' }, `${hr(x)} · chuva ${nf(v.p || 0)}%`)] : '–';
-      const c = bloco('🏔️', `Previsão no percurso da ${r.n}: ${nf(fr.t)} a ${nf(qt.t)} °C`, [
-        `Mais quente: ${qt.n}, ${nf(qt.t)} °C (sensação de ${nf(qt.s)} °C). Mais frio: ${fr.n}, ${nf(fr.t)} °C.`,
-        kmh && `Chance de chuva de 50% ou mais em ${ch} dos ${ln.length} pontos, no horário do plano.`,
-        tv.length && `Trovoada prevista na sua passagem por: ${tv.join(', ')}.`,
-        falta > 3 && `Faltam ${falta} dias: a previsão ainda pode mudar bastante. Confira de novo na véspera.`], []);
-      c.classList.add('pn-wide');
-      c.append(h('div', { class: 'pn-heat' }, h('table', { class: 'pn-tab pn-rota' }, h('tr', {}, h('th', {}, 'Ponto'), h('th', {}, kmh ? 'No horário do plano' : 'Às 6 h'), h('th', {}, kmh ? `Em ritmo constante de ${r.h} h` : 'Às 12 h')), ln.map(x => h('tr', {}, h('td', {}, x.l[0], h('div', { class: 'pn-mut' }, (kmh ? nf(x.l[1]) + ' km · ' : '') + nf(x.l[4]) + ' m')), h('td', {}, cel(x.a, x.ha)), h('td', {}, cel(x.b, x.hb)))))));
-      prox.push(c);
-    }
   }
   const pr = RACES.find(r => { const x = (D(r.d) - D(today)) / DAY; return x <= 14 && x >= -(r.rest || 0); });
   if (pr) {
     const dep = fu.filter(x => x.d > pr.d && x.d <= iso(add(D(pr.d), (pr.rest || 14) + 7)));
+    if (pr.d < today) acoes.push([0, '🔄', 'Só volte a correr depois da avaliação da Branca', `${pr.n} em ${dm(pr.d)}. ` + (dep.some(x => x.s === 'run') ? 'O plano já prevê corrida: confirme com ela antes.' : 'Até lá, siga as caminhadas e a natação do plano.')]);
     if (dep.length) prox.push(bloco('🔄', `Depois da ${pr.n}: ` + (dep.some(x => x.s === 'run') ? 'volta gradual' : 'sem corrida por enquanto'), [
       `Até ${dm(dep[dep.length - 1].d)}: ` + ['walk', 'swim', 'run'].map(k => [k, dep.filter(x => x.s === k)]).filter(x => x[1].length).map(([k, l]) => `${l.length} ${({ walk: ['caminhada', 'caminhadas'], swim: ['natação', 'natações'], run: ['corrida', 'corridas'] })[k][l.length > 1 ? 1 : 0]} (${nf(sum(l, x => x.km), k === 'swim' ? 1 : 0)} km)`).join(' e ') + '.'], ['recuperacao'], 'Na sua faixa de idade a recuperação muscular tende a ser mais lenta. Voltar a correr só depois da avaliação da Branca.'));
   }
   const grupo = (t, s, l) => [h('h3', { class: 'pn-gh' }, t, h('span', { class: 'pn-mut' }, ' ' + s)), l.length ? h('div', { class: 'pn-grid pn-g-2', style: 'align-items:start' }, l) : h('p', { class: 'pn-mut' }, 'Ainda não há dados suficientes.')];
+  const det = h('div', { id: 'pn-ins-det' }), bt = h('button', { type: 'button', class: 'pn-mais', 'aria-controls': 'pn-ins-det' });
+  const pinta = () => { det.hidden = !insAberto; bt.setAttribute('aria-expanded', insAberto); bt.textContent = insAberto ? '− Ocultar detalhes' : (x => x > 1 ? `+ Ver os ${x} insights e os estudos` : '+ Ver o insight e o estudo')(ant.length + prox.length); };
+  bt.addEventListener('click', () => { insAberto = !insAberto; pinta(); }); pinta();
+  det.append(...[grupo('Semana anterior', `${dm(w.a)} a ${dm(w.b)}` + (base.length ? `, comparada às ${base.length} semanas antes dela` : ''), ant), grupo('Próximos treinos', fu.length ? `até ${dm(fu[fu.length - 1].d)}` : '', prox),
+    h('p', { class: 'pn-mut', style: 'margin-top:12px' }, `Fontes: Garmin até ${dm(SYNC)}` + (tr.length ? `; Running Partner até ${dm(tr[tr.length - 1].d)} (${tr.length} treinos)` : '; Running Partner indisponível') + (ST ? `; estudos conferidos no PubMed em ${ST.verificado.split('-').reverse().join('/')}` : '; estudos indisponíveis') + '. São associações, não provas de causa, e não substituem a Branca nem o médico. ', CLIMA && ['Previsão do tempo: ', h('a', { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener', style: 'color:var(--accent)' }, 'Open-Meteo'), '.'])].flat(9).filter(Boolean));
   return sec('insights', 'Insights', 'O que os seus dados mostram, ao lado de estudos com atletas amadores e, quando existem, da sua faixa de idade.',
-    grupo('Semana anterior', `${dm(w.a)} a ${dm(w.b)}` + (base.length ? `, comparada às ${base.length} semanas antes dela` : ''), ant), grupo('Próximos treinos', fu.length ? `até ${dm(fu[fu.length - 1].d)}` : '', prox),
-    h('p', { class: 'pn-mut', style: 'margin-top:12px' }, `Fontes: Garmin até ${dm(SYNC)}` + (tr.length ? `; Running Partner até ${dm(tr[tr.length - 1].d)} (${tr.length} treinos)` : '; Running Partner indisponível') + (ST ? `; estudos conferidos no PubMed em ${ST.verificado.split('-').reverse().join('/')}` : '; estudos indisponíveis') + '. São associações, não provas de causa, e não substituem a Branca nem o médico. ', CLIMA && ['Previsão do tempo: ', h('a', { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener', style: 'color:var(--accent)' }, 'Open-Meteo'), '.']));
+    h('div', { class: 'pn-card pn-acoes' }, h('h3', {}, 'O que fazer agora'), acoes.length ? h('ol', {}, acoes.sort((a, b) => a[0] - b[0]).map(x => h('li', {}, h('span', { class: 'ic' }, x[1]), h('div', {}, h('b', {}, x[2]), h('div', { class: 'pn-mut' }, x[3]))))) : h('p', { class: 'pn-mut' }, 'Nenhum dado pede mudança. Siga o plano da Branca.'), bt), det);
 }
 
 let started = false;
@@ -735,7 +723,7 @@ async function start() {
     S.forEach(x => { try { root.append(x[2]()); } catch (e) { console.error(x[0], e); root.append(sec(x[0], x[1], 'Não foi possível montar esta seção: ' + e.message)); } });
     root.append(dlg);
     // a previsão chega depois: o Painel não espera por ela
-    buscaClima().then(c => { CLIMA = c; document.getElementById('pn-semana').replaceWith(week()); document.getElementById('pn-insights').replaceWith(insights()); }).catch(e => console.warn('previsão do tempo indisponível:', e.message));
+    buscaClima([SP]).then(c => { CLIMA = { sp: c[0] }; document.getElementById('pn-semana').replaceWith(week()); document.getElementById('pn-insights').replaceWith(insights()); }).catch(e => console.warn('previsão do tempo indisponível:', e.message));
   } catch (e) {
     started = false; console.error(e);
     root.replaceChildren(h('p', { class: 'pn-mut' }, location.protocol === 'file:' ? 'O Painel precisa ser aberto pelo site publicado; arquivos locais não carregam os dados.' : 'Não consegui carregar os dados do Painel. Verifique a conexão e abra a aba de novo.'));
@@ -743,4 +731,31 @@ async function start() {
 }
 new MutationObserver(() => { if (page.classList.contains('a')) start(); else { hideTip(); if (dlg.open) dlg.close(); } }).observe(page, { attributes: true, attributeFilter: ['class'] });
 if (page.classList.contains('a')) start();
+
+// ── aba Provas: previsão no local, dentro da página de cada prova ──
+const PROVAS = RACES.filter(r => r.loc).concat({ d: '2027-04-04', n: 'Maratona de São Paulo', pd: 'sp42', loc: [['Ibirapuera', null, -23.588, -46.658, 740]] });
+function previsaoProva(r, W) {
+  const falta = Math.round((D(r.d) - D(today)) / DAY), kmh = r.loc[0][1] != null, H = l => kmh ? [r.start + l[5], r.start + l[1] * r.h / r.km] : [6, 12];
+  const ln = r.loc.map((l, i) => ({ l, x: H(l), v: H(l).map(x => naHora(W[i], r.d, x)) })).filter(x => x.v[0] || x.v[1]), todos = ln.flatMap(x => x.v.filter(Boolean).map(v => ({ ...v, n: x.l[0] })));
+  if (!todos.length) return h('p', { class: 'pn-mut' }, 'A previsão ainda não cobre o dia da prova.');
+  const o = todos.slice().sort((a, b) => a.t - b.t), fr = o[0], qt = o[o.length - 1], tv = [...new Set(todos.filter(x => x.c >= 95).map(x => x.n))], ch = ln.filter(x => x.v[0] && x.v[0].p >= 50).length;
+  const hr = x => { const k = hk(r.d, x); return D(k.slice(0, 10)).toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '') + ' ' + +k.slice(11) + ' h'; }, cel = (v, x) => v ? [h('div', {}, `${ceu(v.c)[0]} ${nf(v.t)} °C`), h('div', { class: 'pn-mut' }, `${hr(x)} · chuva ${nf(v.p || 0)}%`)] : '–';
+  return [h('ul', {}, [`De ${nf(fr.t)} a ${nf(qt.t)} °C. ` + (ln.length > 1 ? `Mais quente: ${qt.n} (sensação de ${nf(qt.s)} °C). Mais frio: ${fr.n}.` : `Sensação de até ${nf(qt.s)} °C.`),
+      kmh && `Chance de chuva de 50% ou mais em ${ch} dos ${ln.length} pontos, no horário do plano.`, tv.length && `Trovoada prevista em: ${tv.join(', ')}.`,
+      falta > 3 && `Faltam ${falta} dias: a previsão ainda pode mudar bastante. Confira de novo na véspera.`].filter(Boolean).map(x => h('li', {}, x))),
+    h('div', { class: 'pn-heat' }, h('table', { class: 'pn-tab pn-rota' }, h('tr', {}, h('th', {}, 'Ponto'), h('th', {}, kmh ? 'No horário do plano' : 'Às 6 h'), h('th', {}, kmh ? `Em ritmo constante de ${r.h} h` : 'Às 12 h')), ln.map(x => h('tr', {}, h('td', {}, x.l[0], h('div', { class: 'pn-mut' }, (kmh ? nf(x.l[1]) + ' km · ' : '') + nf(x.l[4]) + ' m')), h('td', {}, cel(x.v[0], x.x[0])), h('td', {}, cel(x.v[1], x.x[1])))))),
+    h('p', { class: 'pn-mut' }, 'Fonte: ', h('a', { href: 'https://open-meteo.com/', target: '_blank', rel: 'noopener', style: 'color:var(--accent)' }, 'Open-Meteo'), ', atualizada ao abrir esta página.')];
+}
+PROVAS.forEach(r => {
+  const p = document.getElementById('pd-' + r.pd), g = p && p.querySelector('.profile-grid'), falta = Math.round((D(r.d) - D(today)) / DAY);
+  if (!g || falta < -(r.h ? Math.ceil(r.h / 24) : 0)) return;   // prova encerrada
+  const cx = h('div', {}), c = h('div', { class: 'pn-card pn-ins pn-prev' }, h('h3', {}, '🌦️ Previsão do tempo na prova'), cx); let feito = false;
+  g.after(c);
+  if (falta > 15) { cx.append(h('p', { class: 'pn-mut' }, `Aparece aqui a partir de ${dm(iso(add(D(r.d), -15)))}, 15 dias antes da prova.`)); return; }
+  const abre = () => {
+    if (feito || !p.offsetParent) return; feito = true; cx.replaceChildren(h('p', { class: 'pn-mut' }, 'Buscando a previsão…'));
+    buscaClima(r.loc).then(W => cx.replaceChildren(...[previsaoProva(r, W)].flat())).catch(e => { feito = false; console.warn('previsão da prova indisponível:', e.message); cx.replaceChildren(h('p', { class: 'pn-mut' }, 'A previsão não está disponível agora. Abra a página da prova de novo mais tarde.')); });
+  };
+  new MutationObserver(abre).observe(p, { attributes: true, attributeFilter: ['class', 'style'] }); abre();
+});
 })();

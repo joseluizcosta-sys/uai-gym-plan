@@ -133,3 +133,9 @@ dialog.pn-dlg::backdrop{background:rgba(5,6,8,.72);backdrop-filter:blur(4px)}
 .pn-tempo{font-size:11px;color:var(--muted);white-space:nowrap}
 .pn-wide{grid-column:1/-1}
 .pn-rota td{font-size:13px;vertical-align:top}.pn-rota td .pn-mut{font-size:11px}
+.pn-acoes ol{list-style:none;margin:10px 0 0;padding:0}
+.pn-acoes li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--border);font-size:14px;line-height:1.45}
+.pn-acoes li:first-child{border-top:0}.pn-acoes .ic{font-size:18px}.pn-acoes li .pn-mut{font-size:13px}
+.pn-mais{margin-top:8px;width:100%;min-height:44px;background:transparent;border:1px solid var(--border);border-radius:10px;color:var(--accent);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.pn-mais:hover{border-color:var(--accent)}
+.pn-prev{margin-bottom:28px}.pn-prev .pn-rota{margin-top:10px}
